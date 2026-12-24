@@ -16,6 +16,7 @@ Four ways to draw were compared in one test note: a Mermaid timeline, a Mermaid 
 - **One folder, `Time-views`, in the journal folder.** Rejected: next to the daily note, because the list of days would then hold two files per day.
 - **The file name is fixed per day or week.** Drawing again replaces the picture. This is the one file the module overwrites: it holds nothing that is not in the bookings.
 - **`show` pauses once, for the line in the note.** When that line is there already, it draws again without asking.
+- **The picture is narrow, 480 wide, with letters of 14 and up.** A phone scales a wider picture down until the text is unreadable. The name of a project stands above its bars for the same reason.
 - **The picture brings its own light background.** A picture file cannot see whether Obsidian is dark or light.
 - **Every box carries its name and time as text**, so that colour never carries meaning alone. A box too small for its text gets a number, and its name is under the picture.
 - **A project keeps its colour within a picture and from week to week** as long as the time plan and the list of projects do not change: colours follow the order of the time plan, then the alphabet. When two in one picture would share a colour, the later one takes the next free colour. With more than eight, colours repeat.
