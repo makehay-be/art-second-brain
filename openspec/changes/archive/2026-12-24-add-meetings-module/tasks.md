@@ -21,4 +21,4 @@
 
 - [x] 4.1 Unit tests for the scaffold, scripts and configuration
 - [x] 4.2 lint-leaks, build check and plugin validation
-- [ ] 4.3 Trial run of both skills in a session, with the journal on and off
+- [x] 4.3 Trial run of both skills in a session, with the journal on and off
