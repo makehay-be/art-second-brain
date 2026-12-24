@@ -14,6 +14,10 @@
     bookings.py export [PERIOD] [--vault DIR]
         One row per booking, separated by semicolons. The number of lines left
         out goes to standard error.
+    bookings.py draw [--date YYYY-MM-DD] [--week] [--write | --refresh] [--vault DIR]
+        The picture of a day (timeline) or, with --week, of its ISO week
+        (treemap): its path, its line for the note, and whether they exist, as
+        JSON. Only --write draws it. --refresh draws it only when it exists.
 PERIOD is [--date YYYY-MM-DD] for one day (default today), --week for the ISO
 week of that date, or --from YYYY-MM-DD --to YYYY-MM-DD.
 """
@@ -32,16 +36,19 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import journal as jn  # noqa: E402
 import kit_contract as kc  # noqa: E402
+import time_views as tv  # noqa: E402
 
 PLAN_NOTE = "Time-plan.md"
 HEADING = "Time"
 MEETINGS_HEADING = "Meetings"
+VIEWS_FOLDER = "Time-views"
 LINE_RE = re.compile(r"^\s*[-*] +(.*)$")
 RANGE_RE = re.compile(r"^(\d{1,2}):(\d{2})\s*[-\u2013]\s*(\d{1,2}):(\d{2})(?=\s|$)")
 DURATION_RE = re.compile(r"^(?:(\d+)h(?:(\d{1,2})m?)?|(\d+)m|(\d+[.,]\d+)h)(?=\s|$)")
 FIELD_RE = re.compile(r"\[(for|item|about)::\s*((?:\[\[[^\]]*\]\]|[^\[\]])*)\]")
 LINK_RE = re.compile(r"^\[\[([^\]]+)\]\]$")
 ANY_LINK_RE = re.compile(r"\[\[([^\]]+)\]\]")
+PICTURE_RE = re.compile(r"^\s*(?:[-*] +)?!(?:\[\[[^\]]+\]\]|\[[^\]]*\]\([^)]*\))\s*$")
 HEADING_RE = re.compile(r"^(#{1,6}) +(.*?)\s*$")
 MEETING_RE = re.compile(r"^(\d{1,2}):(\d{2})(?:\s*[-\u2013]\s*(\d{1,2}):(\d{2}))?\s+(.+)$")
 
@@ -147,14 +154,14 @@ def heading_link(heading: str) -> str:
 
 
 def time_lines(text: str) -> list[tuple[int, str]]:
-    """The non-empty lines under the time heading, outside code blocks."""
+    """The lines under the time heading, without empty ones, code blocks and pictures."""
     rows, inside = [], False
     for n, line in plain_lines(text):
         if m := HEADING_RE.match(line):
             if len(m.group(1)) <= 2:
                 inside = len(m.group(1)) == 2 and m.group(2).lower() == HEADING.lower()
             continue
-        if inside and line.strip() not in ("", "-", "*"):
+        if inside and line.strip() not in ("", "-", "*") and not PICTURE_RE.match(line):
             rows.append((n, line))
     return rows
 
@@ -366,6 +373,7 @@ def report(vault: Path, cfg: kc.Config, first: dt.date, last: dt.date) -> dict:
     per_target: dict[str, int] = {}
     per_plan = [0] * len(plan)
     unplanned: dict[str, int] = {}
+    free: set[str] = set()  # targets marked as not worked
     for b in bookings:
         per_day[b.date.isoformat()] = per_day.get(b.date.isoformat(), 0) + b.minutes
         try:
@@ -378,6 +386,8 @@ def report(vault: Path, cfg: kc.Config, first: dt.date, last: dt.date) -> dict:
         if fits:  # the nearest planned note wins
             best = max(fits, key=lambda i: (plan[i]["path"] == path, len(plan[i]["path"].parts)))
             per_plan[best] += b.minutes
+            if plan[best]["share"] is None:
+                free.add(name)
         else:
             unplanned[name] = unplanned.get(name, 0) + b.minutes
     total = sum(per_day.values())
@@ -394,7 +404,8 @@ def report(vault: Path, cfg: kc.Config, first: dt.date, last: dt.date) -> dict:
         "from": first.isoformat(), "to": last.isoformat(),
         "minutes": total, "worked_minutes": worked,
         "days": [{"date": d, "minutes": m} for d, m in sorted(per_day.items())],
-        "targets": [{"target": t, "minutes": m} for t, m in biggest(per_target)],
+        "targets": [{"target": t, "minutes": m, "actual": None if t in free else share(m)}
+                    for t, m in biggest(per_target)],
         "plan": [{"target": r["target"], "planned": r["share"], "actual": share(m),
                   "difference": round(share(m) - r["share"], 1), "minutes": m}
                  for r, m in zip(plan, per_plan) if r["share"] is not None],
@@ -419,6 +430,49 @@ def export(vault: Path, cfg: kc.Config, first: dt.date, last: dt.date) -> tuple[
                     b.target.rsplit("/", 1)[-1], b.item,
                     ANY_LINK_RE.sub(lambda m: link_label(m.group(1)), b.description)])
     return out.getvalue(), len(unreadable)
+
+
+def draw(vault: Path, cfg: kc.Config, day: dt.date, week: bool, mode: str) -> dict:
+    """mode: '' looks only, 'write' draws, 'refresh' draws when the picture exists."""
+    monday = day - dt.timedelta(days=day.weekday())
+    first, last = (monday, monday + dt.timedelta(days=6)) if week else (day, day)
+    name = jn.week_name(day) if week else day.isoformat()
+    picture = vault / cfg.folders["journal"] / VIEWS_FOLDER / f"{name}-time.svg"
+    note = next((p for _, p in jn.journal_notes(vault, cfg) if p.stem == name), None)
+    shown = note is not None and any(picture.name in line for _, line in plain_lines(note.read_text(encoding="utf-8"))
+                                     if PICTURE_RE.match(line))
+    numbers = report(vault, cfg, first, last)
+    minutes = numbers["worked_minutes" if week else "minutes"]
+    exists = picture.is_file()
+    drawn = bool(minutes) and (mode == "write" or (mode == "refresh" and exists))
+    if drawn:
+        targets = Targets(vault, cfg)
+        order = [r["target"] for r in read_plan(vault, cfg, targets)[0]]
+        order += [n for n in sorted({Path(p).stem for p in targets.listing()}) if n not in order]
+        if week:
+            svg = tv.treemap(monday, [(t["target"], t["minutes"], t["actual"]) for t in numbers["targets"]
+                                      if t["actual"] is not None],
+                             [(t["target"], t["minutes"]) for t in numbers["targets"] if t["actual"] is None], order)
+        else:
+            slots = []
+            for b in load_period(vault, cfg, day, day)[0]:
+                try:
+                    target = targets.resolve(b.target).stem
+                except ValueError:
+                    target = b.target
+                text = ANY_LINK_RE.sub(lambda m: link_label(m.group(1)), b.description)
+                slots.append(tv.Slot(target, text, b.minutes, b.start, b.end))
+            svg = tv.timeline(day, slots, order)
+        picture.parent.mkdir(parents=True, exist_ok=True)
+        picture.write_text(svg, encoding="utf-8")
+    return {
+        "picture": picture.relative_to(vault).as_posix(), "embed": f"![[{picture.name}]]",
+        "existed": exists, "drawn": drawn, "minutes": minutes,
+        "not_worked_minutes": numbers["minutes"] - minutes,
+        "note": (note or jn.note_path(vault, cfg, day, week)).relative_to(vault).as_posix(),
+        "note_exists": note is not None, "shown_in_note": shown,
+        "left_out": [row["text"] for row in numbers["problems"]["unreadable"]],
+    }
 
 
 def check(vault: Path, cfg: kc.Config, day: dt.date, text: str) -> dict:
@@ -447,13 +501,18 @@ def period(a: argparse.Namespace) -> tuple[dt.date, dt.date]:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("targets", "meetings", "check", "report", "export"):
+    for name in ("targets", "meetings", "check", "report", "export", "draw"):
         p = sub.add_parser(name)
         p.add_argument("--vault")
         if name != "targets":
             p.add_argument("--date", type=dt.date.fromisoformat)
-        if name in ("report", "export"):
+        if name in ("report", "export", "draw"):
             p.add_argument("--week", action="store_true")
+        if name == "draw":
+            how = p.add_mutually_exclusive_group()
+            how.add_argument("--write", dest="mode", action="store_const", const="write", default="")
+            how.add_argument("--refresh", dest="mode", action="store_const", const="refresh")
+        if name in ("report", "export"):
             p.add_argument("--from", dest="first", type=dt.date.fromisoformat)
             p.add_argument("--to", dest="last", type=dt.date.fromisoformat)
     a = ap.parse_args(argv)
@@ -474,6 +533,8 @@ def main(argv: list[str]) -> int:
             out = meetings(vault, cfg, day, load_period(vault, cfg, day, day)[0])
         elif a.cmd == "check":
             out = check(vault, cfg, a.date or dt.date.today(), sys.stdin.read())
+        elif a.cmd == "draw":
+            out = draw(vault, cfg, a.date or dt.date.today(), a.week, a.mode)
         else:
             out = report(vault, cfg, *period(a))
         print(json.dumps(out, indent=2, ensure_ascii=False))

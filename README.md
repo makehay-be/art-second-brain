@@ -38,7 +38,7 @@ Then, in a Claude Code session in your vault folder:
 | `asb-role-po` | available | Product Owner area branch, ART-working folder, PI objective and backlog snapshot templates. Skills: `setup`, `backlog-note`, `pi-objectives`. |
 | `asb-journal` | available | Daily and weekly notes, seven markers (action, candidate, waiting-for, decision, question, risk, fact with subtypes) and open-point codes. Skills: `setup`, `daily`, `weekly`, `sweep`. |
 | `asb-meetings` | available | Turns pasted notes or a dropped transcript (text, Markdown, VTT, SRT, PDF) into a summary, decisions, actions, questions and risks. Skills: `setup`, `process`. |
-| `asb-time` | available | Time bookings in the daily note on projects and areas, day totals, planned versus actual, and an export block for a timesheet tool. Skills: `setup`, `book`, `report`. |
+| `asb-time` | available | Time bookings in the daily note on projects and areas, day totals, planned versus actual, pictures of a day and a week, and an export block for a timesheet tool. Skills: `setup`, `book`, `report`, `show`. |
 | `ledger`, `pi-cadence`, `connector-*`, `server` | planned | See [docs/modules.md](docs/modules.md). |
 
 With both roles, a **Shared** area appears for work that serves both, and for the tension between them.

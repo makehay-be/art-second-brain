@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -449,6 +450,7 @@ class MeetingsTests(unittest.TestCase):
 TIME = PLUGINS / "asb-time"
 sys.path.insert(0, str(TIME / "scripts"))
 import bookings as bk  # noqa: E402
+import time_views as tv  # noqa: E402
 
 
 class TimeTests(unittest.TestCase):
@@ -613,6 +615,75 @@ class TimeTests(unittest.TestCase):
         r = bk.report(self.vault, self.cfg, self.MONDAY, self.MONDAY)
         self.assertEqual([f"[[{b['link']}]]" for b in r["problems"]["broken_links"]], list(bad))
         self.assertEqual(r["minutes"], 50)
+
+    def boxes(self, svg: str) -> list[dict]:
+        return [e.attrib for e in ET.fromstring(svg).iter("{http://www.w3.org/2000/svg}rect")][1:]
+
+    def draw(self, week: bool, mode: str = "write") -> tuple[dict, str]:
+        row = bk.draw(self.vault, self.cfg, self.MONDAY, week, mode)
+        path = self.vault / row["picture"]
+        return row, path.read_text(encoding="utf-8") if path.is_file() else ""
+
+    def test_draw_day(self):
+        self.day(self.MONDAY, "- 09:00-10:30 R&D <talk> [for:: [[PRJ-bus]]]", "- 10:00-11:00 Same time [for:: [[PRJ-bus]]]",
+                 "- 13:00-13:05 Call [[x|Kim]] [for:: [[Overhead]]]", "- 45m Mail [for:: [[Overhead]]]", "- broken")
+        row, svg = self.draw(False, "")
+        self.assertEqual((row["drawn"], row["existed"], row["shown_in_note"], svg), (False, False, False, ""))
+        self.assertFalse(self.draw(False, "refresh")[0]["drawn"])
+        row, svg = self.draw(False)
+        self.assertEqual((row["picture"], row["embed"]),
+                         ("60_Journal/Time-views/2027-03-15-time.svg", "![[2027-03-15-time.svg]]"))
+        self.assertEqual((row["drawn"], row["minutes"], row["left_out"]), (True, 200, ["- broken"]))
+        texts = "|".join(e.text for e in ET.fromstring(svg).iter("{http://www.w3.org/2000/svg}text"))
+        for expected in ("Monday 15 March 2027", "3h20 booked", "R&D <talk>", "13:00-13:05 Call Kim",
+                         "Without a time: Mail 0h45 (Overhead)"):
+            self.assertIn(expected, texts)
+        a, b = self.boxes(svg)[:2]  # overlapping bookings do not cover each other
+        self.assertLessEqual(float(a["y"]) + float(a["height"]), float(b["y"]))
+        self.assertTrue(self.draw(False, "refresh")[0]["drawn"])
+
+    def test_draw_week(self):
+        self.plan("| [[PRJ-bus]] | 100% |", "| [[Leave]] | not worked |")
+        self.day(self.MONDAY, "- 20h a [for:: [[PRJ-bus]]]", "- 8h off [for:: [[Leave]]]")
+        self.day(self.MONDAY + dt.timedelta(1), "- 10h b [for:: [[Overhead]]]", "- 15m c [for:: [[research]]]",
+                 "- 15m d [for:: [[Product-Owner]]]")
+        row, svg = self.draw(True)
+        self.assertEqual((row["picture"], row["note_exists"], row["minutes"]),
+                         ("60_Journal/Time-views/2027-W11-time.svg", False, 1830))
+        for expected in ("Week 11, 2027", "30h30 worked", "20h00 \u00b7 65.6%", "Not worked: Leave 8h00",
+                         "Other: Product-Owner 0h15 \u00b7 research 0h15",
+                         "Too narrow for a number: Other 0h30 \u00b7 1.6%"):
+            self.assertIn(expected, svg)
+        self.assertEqual(row["not_worked_minutes"], 480)
+        r = bk.report(self.vault, self.cfg, self.MONDAY, self.MONDAY + dt.timedelta(6))
+        self.assertEqual({t["target"]: t["actual"] for t in r["targets"]},
+                         {"PRJ-bus": 65.6, "Overhead": 32.8, "Leave": None, "research": 0.8, "Product-Owner": 0.8})
+        self.assertEqual(len(self.boxes(svg)), 3)
+
+    def test_draw_nothing(self):
+        for week in (False, True):
+            row, svg = self.draw(week)
+            self.assertEqual((row["drawn"], row["minutes"], svg), (False, 0, ""))
+
+    def test_picture_line_is_no_booking(self):
+        self.day(self.MONDAY, "- 1h a [for:: [[Overhead]]]", "", "![[2027-03-15-time.svg]]", "- ![[x.png|300]]", "![y](z.png)",
+                 "![[2027-03-15-time.svg]] 1h")
+        r = bk.report(self.vault, self.cfg, self.MONDAY, self.MONDAY)
+        self.assertEqual([u["text"] for u in r["problems"]["unreadable"]], ["![[2027-03-15-time.svg]] 1h"])
+        self.assertTrue(self.draw(False)[0]["shown_in_note"])
+
+    def test_picture_geometry(self):
+        for sizes in ([1], [5, 3, 1], [100, 1, 1, 1], list(range(30, 0, -1))):
+            with self.subTest(sizes=sizes):
+                places = tv.squarify(sizes, 10, 20, 600, 300)
+                for size, (x, y, w, h) in zip(sizes, places):
+                    self.assertAlmostEqual(w * h, 180000 * size / sum(sizes), places=3)
+                    self.assertTrue(x >= 9.99 and y >= 19.99 and x + w <= 610.01 and y + h <= 320.01)
+        self.assertLess(tv.text_width("Release check", 13), 95)  # fits in the bar of one hour
+        self.assertGreater(tv.text_width("Release check", 13), 88)
+        order = [f"p{i}" for i in range(20)]
+        self.assertEqual(tv.pick_colours(["p3"], order)["p3"], tv.pick_colours(["p1", "p3", "new"], order)["p3"])
+        self.assertEqual(len(set(tv.pick_colours(["p0", "p8", "p16", "a", "b"], order).values())), 5)
 
 
 class GuardTests(unittest.TestCase):

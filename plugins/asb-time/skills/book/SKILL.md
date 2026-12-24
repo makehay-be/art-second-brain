@@ -16,7 +16,7 @@ On exit 2, stop and show the message. Use the folder, field and value names from
 
 ## Step 1: collect
 
-1. **Day**: from the user's words, default today. Name the date when it is not today.
+1. **Day**: from the user's words, default today. Name the date when it is not today, and do not question a date in the future.
 2. **Meetings**, only with `modules.meetings` true: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/bookings.py meetings --date YYYY-MM-DD --vault ${CLAUDE_PROJECT_DIR}` lists the meetings in the daily note.
    - `booked` is not empty: done, do not propose it.
    - `maybe_booked` is not empty: offer to add the link to that booking, and propose no second one.
@@ -62,5 +62,6 @@ Show all lines, the day total, and overlaps. Name gaps in one line, as informati
 2. `Edit` the note: add the lines under `## Time`, ranges in order of time, durations after them. Heading missing: add it at the end of the note. A correction changes the existing line; do not add a second one.
 3. **Way back.** For each booked meeting, add `[[#Time|booked]]` once: at the end of the line under its heading that starts with `Attendees:`, after ` · `, or as a line of its own right under the heading. Already there: leave it. Change nothing else in the meeting.
 4. Set `updated`, then run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/bookings.py report --date YYYY-MM-DD --vault ${CLAUDE_PROJECT_DIR}` to confirm that the lines are counted.
+5. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/bookings.py draw --refresh --date YYYY-MM-DD --vault ${CLAUDE_PROJECT_DIR}`. It draws the picture of that day again, only when there is one. Run it once more with `--week` for the picture of that week. `existed` false: do not mention that picture.
 
 Wrap up: the lines written and the day total. Next step: `/asb-time:report`.

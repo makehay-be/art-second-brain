@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-12-24)
+
+- New skill `show`: draws a day as a timeline and a week as a treemap, as an SVG file that the daily or weekly note shows.
+- `book` draws the existing pictures of that day and week again.
+- `report` ignores a line in the time section that only shows a picture, and gives the share of each project or area.
+
 ## 0.2.1 (2026-12-24)
 
 - A skill asks for consent in plain text below its full proposal, not with a question dialog that can hide it.
