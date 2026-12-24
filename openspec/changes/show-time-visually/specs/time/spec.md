@@ -50,11 +50,15 @@ The picture SHALL be a file in the vault that Obsidian shows without a community
 - **THEN** the skill says so and writes nothing
 
 ### Requirement: Picture follows a booking
-When a day already has a picture, the book skill SHALL draw it again after it writes a booking on that day. It SHALL NOT create a first picture.
+When a day or its week already has a picture, the book skill SHALL draw it again after it writes a booking on that day. It SHALL NOT create a first picture.
 
 #### Scenario: Day with a picture
 - **WHEN** a booking is added to a day that has a picture
 - **THEN** the picture shows the new booking
+
+#### Scenario: Week with a picture
+- **WHEN** a booking is added to a day in a week that has a picture
+- **THEN** the treemap of that week shows the new booking
 
 #### Scenario: Day without a picture
 - **WHEN** a booking is added to a day that has no picture

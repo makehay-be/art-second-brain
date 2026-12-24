@@ -22,6 +22,7 @@ On exit 2, stop and show the message.
 - Another period: only days and weeks have a note to show a picture in. Say so, and offer the weeks or `/asb-time:report`.
 - Take the date as the user gave it, also when it is in the future: do not question it.
 - This writes nothing. It tells what is there:
+  - `minutes` is the total in the picture: the time booked that day, or the time **worked** that week. `not_worked_minutes` above 0: name that time apart, it is booked too.
   - `minutes` is 0: nothing to draw. Say so, suggest `/asb-time:book`, and stop.
   - `shown_in_note` true: the user agreed earlier. Skip step 2 and the edit in step 3.
 
@@ -40,4 +41,4 @@ Read the note first when it exists, so that you can say what is there. In one me
 
 Never change the SVG file by hand: the next picture replaces it.
 
-Wrap up: the note, the total, and the lines in `left_out`, which are not in the picture because they are not valid bookings. Next step: `/asb-time:report` for the numbers against the plan, or `/asb-time:book` when a line must be corrected.
+Wrap up: the note, the total, and the lines in `left_out`, which are not in the picture because they are not valid bookings. Next step: `/asb-time:report` for the numbers against the plan, or `/asb-time:book` when a line must be corrected; that skill draws the picture again by itself.

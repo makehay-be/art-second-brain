@@ -653,6 +653,7 @@ class TimeTests(unittest.TestCase):
         for expected in ("Week 11, 2027", "30h30 worked", "20h00 \u00b7 65.6%", "Not worked: Leave 8h00",
                          "Other: Product-Owner 0h15 \u00b7 research 0h15"):
             self.assertIn(expected, svg)
+        self.assertEqual(row["not_worked_minutes"], 480)
         r = bk.report(self.vault, self.cfg, self.MONDAY, self.MONDAY + dt.timedelta(6))
         self.assertEqual({t["target"]: t["actual"] for t in r["targets"]},
                          {"PRJ-bus": 65.6, "Overhead": 32.8, "Leave": None, "research": 0.8, "Product-Owner": 0.8})

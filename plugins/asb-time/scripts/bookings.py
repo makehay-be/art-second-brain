@@ -468,6 +468,7 @@ def draw(vault: Path, cfg: kc.Config, day: dt.date, week: bool, mode: str) -> di
     return {
         "picture": picture.relative_to(vault).as_posix(), "embed": f"![[{picture.name}]]",
         "existed": exists, "drawn": drawn, "minutes": minutes,
+        "not_worked_minutes": numbers["minutes"] - minutes,
         "note": (note or jn.note_path(vault, cfg, day, week)).relative_to(vault).as_posix(),
         "note_exists": note is not None, "shown_in_note": shown,
         "left_out": [row["text"] for row in numbers["problems"]["unreadable"]],
