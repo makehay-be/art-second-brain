@@ -62,5 +62,6 @@ Show all lines, the day total, and overlaps. Name gaps in one line, as informati
 2. `Edit` the note: add the lines under `## Time`, ranges in order of time, durations after them. Heading missing: add it at the end of the note. A correction changes the existing line; do not add a second one.
 3. **Way back.** For each booked meeting, add `[[#Time|booked]]` once: at the end of the line under its heading that starts with `Attendees:`, after ` · `, or as a line of its own right under the heading. Already there: leave it. Change nothing else in the meeting.
 4. Set `updated`, then run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/bookings.py report --date YYYY-MM-DD --vault ${CLAUDE_PROJECT_DIR}` to confirm that the lines are counted.
+5. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/bookings.py draw --refresh --date YYYY-MM-DD --vault ${CLAUDE_PROJECT_DIR}`. It draws the picture of that day again, only when there is one. `existed` false: do not mention pictures.
 
 Wrap up: the lines written and the day total. Next step: `/asb-time:report`.

@@ -13,4 +13,4 @@
 
 Still open for `asb-meetings`, which covers levels 0 (paste) and 1 (file-drop) today: level 2, a meeting-notes MCP server, and level 4, a webhook on a new recording (needs `server`).
 
-Still open for `asb-time`: a day timeline and a treemap per period, accounts once `ledger` exists, and reading from (level 2) or writing to (level 3) a timesheet tool.
+Still open for `asb-time`: accounts once `ledger` exists, and reading from (level 2) or writing to (level 3) a timesheet tool.

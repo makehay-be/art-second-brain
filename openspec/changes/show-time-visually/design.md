@@ -17,8 +17,8 @@ Four ways to draw were compared in one test note: a Mermaid timeline, a Mermaid 
 - **The file name is fixed per day or week.** Drawing again replaces the picture. This is the one file the module overwrites: it holds nothing that is not in the bookings.
 - **`show` pauses once, for the line in the note.** When that line is there already, it draws again without asking.
 - **The picture brings its own light background.** A picture file cannot see whether Obsidian is dark or light.
-- **Every box carries its name and time as text**, so that colour never carries meaning alone. A box too small for its text is named under the picture.
-- **A project keeps its colour within a picture and from week to week** as long as the time plan does not change: colours follow the order of the time plan, then the alphabet. More targets than colours: colours repeat.
+- **Every box carries its name and time as text**, so that colour never carries meaning alone. A box too small for its text gets a number, and its name is under the picture.
+- **A project keeps its colour within a picture and from week to week** as long as the time plan and the list of projects do not change: colours follow the order of the time plan, then the alphabet. When two in one picture would share a colour, the later one takes the next free colour. With more than eight, colours repeat.
 - **Time without a start and end** cannot be placed on the hours. The timeline names it under the rows.
 - **Time not worked**, such as leave, is left out of the treemap and named under it, as in the report.
 
