@@ -651,7 +651,8 @@ class TimeTests(unittest.TestCase):
         self.assertEqual((row["picture"], row["note_exists"], row["minutes"]),
                          ("60_Journal/Time-views/2027-W11-time.svg", False, 1830))
         for expected in ("Week 11, 2027", "30h30 worked", "20h00 \u00b7 65.6%", "Not worked: Leave 8h00",
-                         "Other: Product-Owner 0h15 \u00b7 research 0h15"):
+                         "Other: Product-Owner 0h15 \u00b7 research 0h15",
+                         "Too narrow for a number: Other 0h30 \u00b7 1.6%"):
             self.assertIn(expected, svg)
         self.assertEqual(row["not_worked_minutes"], 480)
         r = bk.report(self.vault, self.cfg, self.MONDAY, self.MONDAY + dt.timedelta(6))

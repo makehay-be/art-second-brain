@@ -239,7 +239,7 @@ def treemap(monday: dt.date, targets: list[tuple[str, int, float]], not_worked: 
         rest = sum(m for _, m, _ in small)
         boxes.append(("Other", rest, round(100 * rest / worked, 1), OTHER_COLOUR))
         boxes.sort(key=lambda b: -b[1])
-    top, height, body, numbered, cut = 44, 250, [], [], []
+    top, height, body, numbered, narrow, cut = 44, 250, [], [], [], []
     places = squarify([m for _, m, _, _ in boxes], PAD, top, WIDTH - 2 * PAD, height)
     for (name, minutes, share, colour), (x, y, w, h) in zip(boxes, places):
         w, h = max(w - 3, 1), max(h - 3, 1)
@@ -250,10 +250,12 @@ def treemap(monday: dt.date, targets: list[tuple[str, int, float]], not_worked: 
             body += [_text(x + 10, y + 24, label, 16, "#ffffff", bold=True), _text(x + 10, y + 44, amount, 14, "#ffffff")]
             if label != name:
                 cut.append(name)
-        else:  # a number in the box, and its name under the picture
-            numbered.append(f"{len(numbered) + 1}: {name} {amount}")
-            body.append(_text(x + w / 2, y + h / 2 + 4, str(len(numbered)), SMALL, "#ffffff", bold=True, anchor="middle"))
-    notes = [("", numbered), ("Other:", [f"{n} {hours(m)}" for n, m, _ in small]),
+        elif min(w / len(number := str(len(numbered) + 1)), h) >= 12:  # its name is under the picture
+            numbered.append(f"{number}: {name} {amount}")
+            body.append(_text(x + w / 2, y + h / 2 + 5, number, SMALL, "#ffffff", bold=True, anchor="middle"))
+        else:
+            narrow.append(f"{name} {amount}")
+    notes = [("", numbered), ("Too narrow for a number:", narrow), ("Other:", [f"{n} {hours(m)}" for n, m, _ in small]),
              ("Full names:", cut), ("Not worked:", [f"{n} {hours(m)}" for n, m in not_worked])]
     year, week, _ = monday.isocalendar()
     return _picture(f"Week {week}, {year}", f"{hours(worked)} worked", body, top + height - 3, notes)
