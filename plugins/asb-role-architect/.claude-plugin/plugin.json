@@ -1,0 +1,15 @@
+{
+  "name": "asb-role-architect",
+  "displayName": "ART second brain: System Architect",
+  "version": "0.1.7",
+  "description": "System Architect role for the ART second brain: responsibility areas, ADR and NFR folders and templates, and skills for decision records, NFRs and risk- and cost-driven architecture.",
+  "author": {
+    "name": "Make Hay"
+  },
+  "repository": "https://github.com/makehay-be/art-second-brain",
+  "license": "GPL-3.0-or-later",
+  "keywords": ["obsidian", "safe", "architecture", "adr", "nfr"],
+  "dependencies": [
+    "asb-core"
+  ]
+}

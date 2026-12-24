@@ -1,0 +1,6 @@
+#!/bin/sh
+# Blocks commits that contain private or non-English content, or broken twins.
+set -e
+root=$(git rev-parse --show-toplevel)
+python3 "$root/scripts/lint-leaks.py"
+python3 "$root/scripts/build.py" --check

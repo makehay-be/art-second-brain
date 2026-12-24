@@ -1,0 +1,487 @@
+#!/usr/bin/env python3
+"""bookings — the deterministic parts of the time skills.
+
+    bookings.py targets [--vault DIR]
+        Lists the projects and areas that time can be booked on, as JSON.
+    bookings.py check [--date YYYY-MM-DD] [--vault DIR] < LINES
+        Reads proposed booking lines from standard input and checks them
+        together with the bookings already in that daily note. Writes nothing.
+    bookings.py meetings [--date YYYY-MM-DD] [--vault DIR]
+        Lists the meetings in that daily note as JSON: the link to use in a
+        booking, whether one exists, and bookings that may lack the link.
+    bookings.py report [PERIOD] [--vault DIR]
+        Totals, shares against the time plan, and problems, as JSON.
+    bookings.py export [PERIOD] [--vault DIR]
+        One row per booking, separated by semicolons. The number of lines left
+        out goes to standard error.
+PERIOD is [--date YYYY-MM-DD] for one day (default today), --week for the ISO
+week of that date, or --from YYYY-MM-DD --to YYYY-MM-DD.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import io
+import json
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import journal as jn  # noqa: E402
+import kit_contract as kc  # noqa: E402
+
+PLAN_NOTE = "Time-plan.md"
+HEADING = "Time"
+MEETINGS_HEADING = "Meetings"
+LINE_RE = re.compile(r"^\s*[-*] +(.*)$")
+RANGE_RE = re.compile(r"^(\d{1,2}):(\d{2})\s*[-\u2013]\s*(\d{1,2}):(\d{2})(?=\s|$)")
+DURATION_RE = re.compile(r"^(?:(\d+)h(?:(\d{1,2})m?)?|(\d+)m|(\d+[.,]\d+)h)(?=\s|$)")
+FIELD_RE = re.compile(r"\[(for|item|about)::\s*((?:\[\[[^\]]*\]\]|[^\[\]])*)\]")
+LINK_RE = re.compile(r"^\[\[([^\]]+)\]\]$")
+ANY_LINK_RE = re.compile(r"\[\[([^\]]+)\]\]")
+HEADING_RE = re.compile(r"^(#{1,6}) +(.*?)\s*$")
+MEETING_RE = re.compile(r"^(\d{1,2}):(\d{2})(?:\s*[-\u2013]\s*(\d{1,2}):(\d{2}))?\s+(.+)$")
+
+
+@dataclass
+class Booking:
+    date: dt.date
+    line: int
+    text: str
+    start: int | None
+    end: int | None
+    minutes: int
+    target: str
+    item: str
+    description: str
+    about: str = ""
+
+
+def clock(minutes: int | None) -> str:
+    return "" if minutes is None else f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
+def link_name(inner: str) -> str:
+    return re.split(r"\\?\||#", inner, maxsplit=1)[0].strip()
+
+
+def link_label(inner: str) -> str:
+    alias = re.split(r"\\?\|", inner, maxsplit=1)
+    return (alias[1] if len(alias) > 1 else link_name(inner).rsplit("/", 1)[-1]).strip()
+
+
+def parse_line(day: dt.date, number: int, text: str) -> Booking:
+    """Raises ValueError with the reason when the line is not a booking."""
+    m = LINE_RE.match(text)
+    if not m:
+        raise ValueError("not a list line")
+    rest = m.group(1).strip()
+    start = end = None
+    if m := RANGE_RE.match(rest):
+        h1, m1, h2, m2 = map(int, m.groups())
+        start, end = h1 * 60 + m1, h2 * 60 + m2
+        if m1 > 59 or m2 > 59 or end > 24 * 60:
+            raise ValueError("not a valid time")
+        if end <= start:
+            raise ValueError("the end is not after the start")
+        minutes = end - start
+    elif m := DURATION_RE.match(rest):
+        hours, extra, only, decimal = m.groups()
+        if decimal:
+            minutes = round(float(decimal.replace(",", ".")) * 60)
+        else:
+            minutes = int(only) if only else int(hours) * 60 + int(extra or 0)
+        if int(extra or 0) > 59:
+            raise ValueError("not a valid duration")
+        if not 0 < minutes <= 24 * 60:
+            raise ValueError("the duration must be more than zero and at most 24 hours")
+    else:
+        raise ValueError("no time range or duration at the start")
+    rest = rest[m.end():]
+    found: dict[str, list[str]] = {"for": [], "item": [], "about": []}
+    for key, value in FIELD_RE.findall(rest):
+        found[key].append(value.strip())
+    if len(found["for"]) != 1:
+        raise ValueError("needs exactly one [for:: [[project or area]]]")
+    link = LINK_RE.match(found["for"][0])
+    if not link or not link_name(link.group(1)):
+        raise ValueError("'for' must be one link: [for:: [[project or area]]]")
+    if len(found["item"]) > 1:
+        raise ValueError("more than one item")
+    about = LINK_RE.match(found["about"][0]) if len(found["about"]) == 1 else None
+    if found["about"] and not about:
+        raise ValueError("'about' must be one link: [about:: [[note]]]")
+    description = " ".join(FIELD_RE.sub(" ", rest).split())
+    if not description:
+        raise ValueError("no description")
+    return Booking(day, number, text.strip(), start, end, minutes, link_name(link.group(1)),
+                   "".join(found["item"]), description, about.group(1) if about else "")
+
+
+def plain_lines(text: str):
+    """(number, line) of every line outside code blocks."""
+    fenced = False
+    for n, line in enumerate(text.split("\n"), 1):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        elif not fenced:
+            yield n, line
+
+
+def headings(text: str) -> list[tuple[int, str]]:
+    """(level, text) of every heading."""
+    return [(len(m.group(1)), m.group(2)) for _, line in plain_lines(text) if (m := HEADING_RE.match(line))]
+
+
+def fold(heading: str) -> str:
+    """Obsidian ignores case, spacing and most punctuation when it follows a heading link."""
+    return " ".join(re.sub(r"[!-&(-,./:-@\[-^`{-~\s]+", " ", heading).lower().split())
+
+
+def heading_link(heading: str) -> str:
+    """The heading as Obsidian accepts it inside a link."""
+    return " ".join(re.sub(r"[\[\]|#^:%\\]+", " ", heading).split())
+
+
+def time_lines(text: str) -> list[tuple[int, str]]:
+    """The non-empty lines under the time heading, outside code blocks."""
+    rows, inside = [], False
+    for n, line in plain_lines(text):
+        if m := HEADING_RE.match(line):
+            if len(m.group(1)) <= 2:
+                inside = len(m.group(1)) == 2 and m.group(2).lower() == HEADING.lower()
+            continue
+        if inside and line.strip() not in ("", "-", "*"):
+            rows.append((n, line))
+    return rows
+
+
+def parse_lines(day: dt.date, lines: list[tuple[int, str]]) -> tuple[list[Booking], list[dict]]:
+    good, bad = [], []
+    for n, line in lines:
+        try:
+            good.append(parse_line(day, n, line))
+        except ValueError as e:
+            bad.append({"date": day.isoformat(), "line": n, "text": line.strip(), "reason": str(e)})
+    return good, bad
+
+
+class Targets:
+    """Resolves links to notes in the projects, areas and archive folders."""
+
+    def __init__(self, vault: Path, cfg: kc.Config):
+        self.vault = vault
+        self.area = re.compile(rf"^{re.escape(cfg.field_name('type'))}:\s*[\"']?{re.escape(cfg.value('type', 'area'))}[\"']?\s*$", re.M)
+        self.active = [cfg.folders["projects"], cfg.folders["areas"]]
+        self.by_name: dict[str, list[Path]] = {}
+        for folder in (*self.active, cfg.folders["archive"]):
+            for path in sorted((vault / folder).rglob("*.md")):
+                rel = path.relative_to(vault)
+                self.by_name.setdefault(rel.stem.lower(), []).append(rel)
+
+    def resolve(self, name: str) -> Path:
+        wanted = name.removesuffix(".md").lower()
+        hits = [p for p in self.by_name.get(wanted.rsplit("/", 1)[-1], [])
+                if "/" not in wanted or f"/{p.with_suffix('').as_posix()}".lower().endswith(f"/{wanted}")]
+        active = [p for p in hits if p.parts[0] in self.active]
+        hits = active or hits
+        if not hits:
+            raise ValueError("no project or area with this name")
+        if len(hits) > 1:
+            raise ValueError("more than one note with this name: " + ", ".join(p.as_posix() for p in hits))
+        return hits[0]
+
+    def listing(self) -> list[str]:
+        """Hub notes of projects and areas, and other notes of type area."""
+        def fits(p: Path) -> bool:
+            if p.parts[0] not in self.active or len(p.parts) < 3:
+                return False
+            return p.stem == p.parent.name or bool(
+                self.area.search((self.vault / p).read_text(encoding="utf-8").partition("\n---")[0]))
+        return sorted(p.as_posix() for paths in self.by_name.values() for p in paths if fits(p))
+
+
+def covers(plan: Path, target: Path) -> bool:
+    """A hub note covers its folder; any other note covers only itself."""
+    return plan == target or (plan.stem == plan.parent.name and plan.parent in target.parents)
+
+
+def read_plan(vault: Path, cfg: kc.Config, targets: Targets) -> tuple[list[dict], list[str]]:
+    note = vault / cfg.folders["meta"] / PLAN_NOTE
+    if not note.is_file():
+        raise kc.ContractError(f"{note} is missing; run /asb-time:setup")
+    rows, problems, fenced = [], [], False
+    for line in note.read_text(encoding="utf-8").split("\n"):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        if fenced or not line.lstrip().startswith("|"):
+            continue
+        cells = [c.strip() for c in line.replace("\\|", "\0").strip().strip("|").split("|")]
+        link = LINK_RE.match(cells[0].replace("\0", "|"))
+        if not link:
+            if "[[" in cells[0]:
+                problems.append(f"{line.strip()}: the first column must be one link")
+            continue
+        name, share = link_name(link.group(1)), cells[1] if len(cells) > 1 else ""
+        m = re.fullmatch(r"(\d+(?:[.,]\d+)?)\s*%?", share)
+        if share.lower() != "not worked" and not m:
+            problems.append(f"{name}: '{share}' is not a percentage or 'not worked'")
+            continue
+        try:
+            path = targets.resolve(name)
+        except ValueError as e:
+            problems.append(f"{name}: {e}")
+            continue
+        if any(r["path"] == path for r in rows):
+            problems.append(f"{name}: listed twice, only the first line counts")
+            continue
+        rows.append({"target": path.stem, "path": path,
+                     "share": float(m.group(1).replace(",", ".")) if m else None})
+    total = sum(r["share"] or 0 for r in rows)
+    if any(r["share"] is not None for r in rows) and abs(total - 100) > 0.05:
+        problems.append(f"the shares add up to {total:g}%, not 100%")
+    return rows, problems
+
+
+def load_period(vault: Path, cfg: kc.Config, first: dt.date, last: dt.date) -> tuple[list[Booking], list[dict]]:
+    good, bad = [], []
+    for day, path in jn.journal_notes(vault, cfg):
+        if first <= day <= last and jn.DAY_RE.match(path.stem):
+            g, b = parse_lines(day, time_lines(path.read_text(encoding="utf-8")))
+            good += g
+            bad += b
+    good.sort(key=lambda b: (b.date, b.start is None, b.start or 0, b.line))
+    return good, bad
+
+
+def daily_text(vault: Path, cfg: kc.Config, day: dt.date) -> str:
+    return "\n".join(path.read_text(encoding="utf-8") for d, path in jn.journal_notes(vault, cfg)
+                     if d == day and jn.DAY_RE.match(path.stem))
+
+
+def split_about(about: str) -> tuple[str, str]:
+    """(note, heading) of a link; both may be empty."""
+    note, _, anchor = re.split(r"\\?\|", about, maxsplit=1)[0].partition("#")
+    return note.strip().removesuffix(".md"), anchor.rsplit("#", 1)[-1].strip()
+
+
+class Links:
+    """Checks whether the note and heading of an `about` link exist."""
+
+    def __init__(self, vault: Path, cfg: kc.Config):
+        self.vault, self.cfg = vault, cfg
+        self.files: dict[str, list[Path]] | None = None
+
+    def find(self, note: str) -> list[Path]:
+        if self.files is None:
+            self.files = {}
+            for path in sorted(self.vault.rglob("*")):
+                rel = path.relative_to(self.vault)
+                if path.is_file() and not any(part.startswith(".") for part in rel.parts):
+                    self.files.setdefault((rel.stem if rel.suffix == ".md" else rel.name).lower(), []).append(rel)
+        wanted = note.lower()
+        return [p for p in self.files.get(wanted.rsplit("/", 1)[-1], [])
+                if "/" not in wanted
+                or f"/{(p.with_suffix('') if p.suffix == '.md' else p).as_posix()}".lower().endswith(f"/{wanted}")]
+
+    def problem(self, b: Booking) -> str:
+        note, anchor = split_about(b.about)
+        if note:
+            hits = self.find(note)
+            if not hits:
+                return "no note with this name"
+            texts = [(self.vault / p).read_text(encoding="utf-8", errors="replace") for p in hits if p.suffix == ".md"]
+        else:
+            texts = [daily_text(self.vault, self.cfg, b.date)]
+        if anchor.startswith("^"):
+            found = any(re.search(rf"(?:^|\s){re.escape(anchor)}\s*$", t, re.M) for t in texts)
+        else:
+            found = not anchor or any(fold(h) == fold(anchor) for t in texts for _, h in headings(t))
+        return "" if found else "no such heading in that note"
+
+
+def meetings(vault: Path, cfg: kc.Config, day: dt.date, bookings: list[Booking]) -> list[dict]:
+    """The level 3 headings under the meetings heading of one daily note."""
+    if not cfg.enabled("meetings"):
+        return []
+    found = headings(daily_text(vault, cfg, day))
+    folded = [fold(h) for _, h in found]
+    rows, inside = [], False
+    for level, text in found:
+        if level <= 2:
+            inside = level == 2 and text.lower() == MEETINGS_HEADING.lower()
+        if not inside or level != 3:
+            continue
+        start = end = None
+        title = text
+        if (m := MEETING_RE.match(text)) and int(m.group(1)) < 24 and int(m.group(2)) < 60:
+            title = m.group(5)
+            start = int(m.group(1)) * 60 + int(m.group(2))
+            if m.group(3) and int(m.group(4)) < 60 and start < (e := int(m.group(3)) * 60 + int(m.group(4))) <= 24 * 60:
+                end = e
+        booked = []
+        for b in bookings:
+            note, anchor = split_about(b.about)
+            if anchor and note.rsplit("/", 1)[-1] in ("", day.isoformat()) and fold(anchor) == fold(text):
+                booked.append(b.text)
+        rows.append({
+            "heading": text, "title": title, "start": clock(start), "end": clock(end),
+            "link": f"[[#{heading_link(text)}|meeting]]", "ambiguous": folded.count(fold(text)) > 1,
+            "booked": booked,
+            "maybe_booked": [b.text for b in bookings if not booked and not b.about and start is not None
+                             and b.start is not None and b.start <= start < b.end],
+        })
+    return rows
+
+
+def find_problems(bookings: list[Booking], targets: Targets, links: Links) -> dict:
+    overlaps, gaps, unknown, broken = [], [], [], []
+    for b in bookings:
+        if b.about and (reason := links.problem(b)):
+            broken.append({"date": b.date.isoformat(), "text": b.text, "link": b.about, "reason": reason})
+        try:
+            targets.resolve(b.target)
+        except ValueError as e:
+            unknown.append({"date": b.date.isoformat(), "text": b.text, "target": b.target, "reason": str(e)})
+    for day in sorted({b.date for b in bookings}):
+        ranges = [b for b in bookings if b.date == day and b.start is not None]
+        latest = None
+        for i, b in enumerate(ranges):
+            overlaps += [{"date": day.isoformat(), "lines": [b.text, c.text]}
+                         for c in ranges[i + 1:] if c.start < b.end]
+            if latest is not None and b.start > latest:
+                gaps.append({"date": day.isoformat(), "from": clock(latest), "to": clock(b.start)})
+            latest = max(latest or 0, b.end)
+    return {"overlaps": overlaps, "gaps": gaps, "unknown_targets": unknown, "broken_links": broken}
+
+
+def report(vault: Path, cfg: kc.Config, first: dt.date, last: dt.date) -> dict:
+    bookings, unreadable = load_period(vault, cfg, first, last)
+    targets = Targets(vault, cfg)
+    plan, plan_problems = read_plan(vault, cfg, targets)
+    per_day: dict[str, int] = {}
+    per_target: dict[str, int] = {}
+    per_plan = [0] * len(plan)
+    unplanned: dict[str, int] = {}
+    for b in bookings:
+        per_day[b.date.isoformat()] = per_day.get(b.date.isoformat(), 0) + b.minutes
+        try:
+            path = targets.resolve(b.target)
+        except ValueError:
+            path = None
+        name = path.stem if path else b.target
+        per_target[name] = per_target.get(name, 0) + b.minutes
+        fits = [i for i, row in enumerate(plan) if path and covers(row["path"], path)]
+        if fits:  # the nearest planned note wins
+            best = max(fits, key=lambda i: (plan[i]["path"] == path, len(plan[i]["path"].parts)))
+            per_plan[best] += b.minutes
+        else:
+            unplanned[name] = unplanned.get(name, 0) + b.minutes
+    total = sum(per_day.values())
+    off = sum(m for m, row in zip(per_plan, plan) if row["share"] is None)
+    worked = total - off
+
+    def share(minutes: int) -> float:
+        return round(100 * minutes / worked, 1) if worked else 0.0
+
+    def biggest(rows: dict[str, int]) -> list[tuple[str, int]]:
+        return sorted(rows.items(), key=lambda kv: (-kv[1], kv[0]))
+
+    out = {
+        "from": first.isoformat(), "to": last.isoformat(),
+        "minutes": total, "worked_minutes": worked,
+        "days": [{"date": d, "minutes": m} for d, m in sorted(per_day.items())],
+        "targets": [{"target": t, "minutes": m} for t, m in biggest(per_target)],
+        "plan": [{"target": r["target"], "planned": r["share"], "actual": share(m),
+                  "difference": round(share(m) - r["share"], 1), "minutes": m}
+                 for r, m in zip(plan, per_plan) if r["share"] is not None],
+        "unplanned": [{"target": t, "actual": share(m), "minutes": m} for t, m in biggest(unplanned)],
+        "not_worked": [{"target": r["target"], "minutes": m} for r, m in zip(plan, per_plan)
+                       if r["share"] is None and m],
+        "problems": {"unreadable": unreadable, **find_problems(bookings, targets, Links(vault, cfg)),
+                     "plan": plan_problems},
+    }
+    if first == last and cfg.enabled("meetings"):
+        out["meetings_not_booked"] = [m["heading"] for m in meetings(vault, cfg, first, bookings) if not m["booked"]]
+    return out
+
+
+def export(vault: Path, cfg: kc.Config, first: dt.date, last: dt.date) -> tuple[str, int]:
+    bookings, unreadable = load_period(vault, cfg, first, last)
+    out = io.StringIO()
+    w = csv.writer(out, delimiter=";", lineterminator="\n")
+    w.writerow(["date", "start", "end", "hours", "target", "item", "description"])
+    for b in bookings:
+        w.writerow([b.date.isoformat(), clock(b.start), clock(b.end), f"{b.minutes / 60:.2f}",
+                    b.target.rsplit("/", 1)[-1], b.item,
+                    ANY_LINK_RE.sub(lambda m: link_label(m.group(1)), b.description)])
+    return out.getvalue(), len(unreadable)
+
+
+def check(vault: Path, cfg: kc.Config, day: dt.date, text: str) -> dict:
+    existing, _ = load_period(vault, cfg, day, day)
+    new, bad = parse_lines(day, [(n, line) for n, line in enumerate(text.split("\n"), 1) if line.strip()])
+    both = sorted(existing + new, key=lambda b: (b.start is None, b.start or 0))
+    return {"date": day.isoformat(), "minutes": sum(b.minutes for b in both),
+            "new_minutes": sum(b.minutes for b in new),
+            "problems": {"unreadable": bad, **find_problems(both, Targets(vault, cfg), Links(vault, cfg))}}
+
+
+def period(a: argparse.Namespace) -> tuple[dt.date, dt.date]:
+    if a.first or a.last:
+        if not (a.first and a.last) or a.week or a.date:
+            raise kc.ContractError("give --from and --to together, without --date or --week")
+        if a.last < a.first:
+            raise kc.ContractError("--to is before --from")
+        return a.first, a.last
+    day = a.date or dt.date.today()
+    if not a.week:
+        return day, day
+    monday = day - dt.timedelta(days=day.weekday())
+    return monday, monday + dt.timedelta(days=6)
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("targets", "meetings", "check", "report", "export"):
+        p = sub.add_parser(name)
+        p.add_argument("--vault")
+        if name != "targets":
+            p.add_argument("--date", type=dt.date.fromisoformat)
+        if name in ("report", "export"):
+            p.add_argument("--week", action="store_true")
+            p.add_argument("--from", dest="first", type=dt.date.fromisoformat)
+            p.add_argument("--to", dest="last", type=dt.date.fromisoformat)
+    a = ap.parse_args(argv)
+    try:
+        vault = kc._resolve_vault(a.vault)
+        cfg = kc.load(vault)
+        if not cfg.enabled("time"):
+            raise kc.ContractError("module 'time' is not enabled. Run /asb-time:setup first.")
+        if a.cmd == "export":
+            text, skipped = export(vault, cfg, *period(a))
+            print(text, end="")
+            print(f"{skipped} line(s) left out", file=sys.stderr)
+            return 0
+        if a.cmd == "targets":
+            out = Targets(vault, cfg).listing()
+        elif a.cmd == "meetings":
+            day = a.date or dt.date.today()
+            out = meetings(vault, cfg, day, load_period(vault, cfg, day, day)[0])
+        elif a.cmd == "check":
+            out = check(vault, cfg, a.date or dt.date.today(), sys.stdin.read())
+        else:
+            out = report(vault, cfg, *period(a))
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0
+    except kc.ContractError as e:
+        print(f"ContractError: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

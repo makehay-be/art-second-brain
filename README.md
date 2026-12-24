@@ -1,0 +1,102 @@
+# ART second brain
+
+A modular Obsidian second brain for **SAFe Product Owners and System Architects**, delivered as Claude Code plugins.
+
+Start with nothing but a clean vault structure. Add a role, a journal, meeting processing, time tracking, connectors to your backlog and wiki tools, or an always-on server **only when you want them**. Every integration also works by hand: no connector is ever required.
+
+## Install
+
+```sh
+claude plugin marketplace add makehay-be/art-second-brain
+claude plugin install asb-core@art-second-brain --scope local        # run inside your vault folder
+claude plugin install asb-role-architect@art-second-brain --scope local   # and/or
+claude plugin install asb-role-po@art-second-brain --scope local
+claude plugin install asb-journal@art-second-brain --scope local          # optional
+claude plugin install asb-meetings@art-second-brain --scope local         # optional
+claude plugin install asb-time@art-second-brain --scope local             # optional, needs asb-journal
+```
+
+Then, in a Claude Code session in your vault folder:
+
+```
+/asb-core:setup
+/asb-role-architect:setup     # if you hold that role
+/asb-role-po:setup            # if you hold that role
+/asb-journal:setup            # if you want daily and weekly notes
+/asb-meetings:setup           # if you want to process meeting notes
+/asb-time:setup               # if you want to book time, after the journal
+```
+
+`--scope local` keeps the skills active in this vault only. The role plugins depend on `asb-core` and install it automatically.
+
+## What you get
+
+| Plugin | Status | Gives you |
+|---|---|---|
+| `asb-core` | available | PARA folders with hub notes, Home, Conventions, ten note templates, `Kit-Config.md`. Skills: `setup`, `capture`, `triage`, `new-note`. A guard hook blocks Obsidian CLI calls that would hit the wrong note. Needs **no** Obsidian community plugin. |
+| `asb-role-architect` | available | Architect area branch, ADR and NFR catalogue folders, a note that explains RCDA, ADR/NFR/enabler templates. Skills: `setup`, `adr`, `nfr`, `rcda`. |
+| `asb-role-po` | available | Product Owner area branch, ART-working folder, PI objective and backlog snapshot templates. Skills: `setup`, `backlog-note`, `pi-objectives`. |
+| `asb-journal` | available | Daily and weekly notes, seven markers (action, candidate, waiting-for, decision, question, risk, fact with subtypes) and open-point codes. Skills: `setup`, `daily`, `weekly`, `sweep`. |
+| `asb-meetings` | available | Turns pasted notes or a dropped transcript (text, Markdown, VTT, SRT, PDF) into a summary, decisions, actions, questions and risks. Skills: `setup`, `process`. |
+| `asb-time` | available | Time bookings in the daily note on projects and areas, day totals, planned versus actual, and an export block for a timesheet tool. Skills: `setup`, `book`, `report`. |
+| `ledger`, `pi-cadence`, `connector-*`, `server` | planned | See [docs/modules.md](docs/modules.md). |
+
+With both roles, a **Shared** area appears for work that serves both, and for the tension between them.
+
+## Design
+
+### Modules
+
+Every module depends on `asb-core` and nothing else, except `asb-time`, which also needs `asb-journal`. The minimal vault is `asb-core` alone: no journal, no ledger, no time tracking, no connector, no server.
+
+<!-- archimate-kit: module-graph -->
+![ART second brain: module graph](docs/img/module-graph.svg)
+<!-- layout: 838x580 · 3/7 straight lines · 0 crossings · 0 lines through boxes · 0 overlapping box pairs · 0 route overrides · nesting: 12 standard, 0 tolerated, 0 deviation, 0 open -->
+
+> Notation: ArchiMate 3.2. Icon legend: [ArchiMate 3.2 Reference Cards (The Open Group, free PDF)](https://www.opengroup.org/sites/default/files/docs/downloads/n221p.pdf). Green = off-the-shelf software; blue = what this repository builds.
+<!-- /archimate-kit: module-graph -->
+
+Planned modules and what they add: [docs/modules.md](docs/modules.md). `asb-meetings` works with or without the journal (without it, each meeting becomes its own note); `ledger` and `asb-time` are independent of each other; `server` is the only module that needs an always-on machine.
+
+### What happens when you run a skill
+
+Every skill starts with **Stage 0**: `kit_contract.py` reads `Kit-Config.md` and either returns the configuration or stops with a `ContractError` that names the fix. Only then does the skill read or write notes. `scaffold.py` creates missing files and never overwrites one. A hook screens every Obsidian CLI call, because the CLI silently falls back to the open note when it gets an argument it does not understand.
+
+<!-- archimate-kit: skill-runtime -->
+![ART second brain: what happens when you run a skill](docs/img/skill-runtime.svg)
+<!-- layout: 1665x465 · 5/9 straight lines · 0 crossings · 0 lines through boxes · 0 overlapping box pairs · 0 route overrides · nesting: 4 standard, 0 tolerated, 4 deviation, 0 open -->
+
+> Notation: ArchiMate 3.2. Icon legend: [ArchiMate 3.2 Reference Cards (The Open Group, free PDF)](https://www.opengroup.org/sites/default/files/docs/downloads/n221p.pdf). Green = off-the-shelf software; blue = what this repository builds.
+<!-- /archimate-kit: skill-runtime -->
+
+A skill proposes first and writes after your consent, in one question round. The exceptions only record what you just gave: `capture` (unless the content is long or sensitive), a line added with `daily`, and `new-note` for a note that is not a project or area.
+
+### Integration levels
+
+Every integration climbs the same ladder. A skill reads the configured level and steps down, with a one-line notice, when that level is not reachable. Level 0 always works.
+
+![Integration levels: the same ladder for every integration](docs/img/integration-levels.svg)
+
+### Which configuration wins
+
+`Kit-Config.md` holds a ```` ```kit-config ```` JSON block with your roles, modules, levels, folder names, journal marker letters, and the **names of the common frontmatter fields** (`title`, `type`, `status`, `role`, `created`, `updated`, `review`, `up`, `related`, `source`, `tags`) and of the `type`, `status` and `role` values. Fields that only one module uses, such as `decided` or `business_value`, have fixed names. Skills read it at runtime and stop with a clear error when it is invalid. An existing vault maps its own names instead of renaming anything. Templates are copied once; edit them freely.
+
+![Which configuration wins](docs/img/config-precedence.svg)
+
+*The two ArchiMate views are generated with the [archimate-kit](https://github.com/makehay-be/archimate-kit) plugin from `docs/img/*.json` (command in each spec's `_provenance` key, house rules in `.archimate-kit/house-rules.md`); the other two by `scripts/diagrams.py`. Never edit an SVG by hand.*
+
+## Requirements
+
+- Claude Code with plugin support.
+- Python 3.10+ (standard library only).
+- Obsidian. Optional: Dataview (live lists in hub notes), Templater, the Obsidian CLI (moves that update backlinks). Recommended: [Folder Notes](https://github.com/LostPaul/obsidian-folder-notes), so a click on a folder opens its hub note.
+
+## Development
+
+See [MAINTENANCE.md](MAINTENANCE.md). Short version: edit shared code in `shared/`, run `python3 scripts/build.py`, run `python3 scripts/check.py`. The hooks (`git config core.hooksPath .githooks`) block private or non-English content at commit and run every check at push.
+
+## License
+
+Copyright (C) 2026 Make Hay BV. [GPL-3.0-or-later](LICENSE). The notes, templates and folders that the plugins put in your vault are yours to use under any terms: see [NOTICE.md](NOTICE.md).
+
+SAFe® and Scaled Agile Framework® are registered trademarks of Scaled Agile, Inc. RCDA (risk- and cost-driven architecture) was developed at CGI. This project is not affiliated with or endorsed by either.

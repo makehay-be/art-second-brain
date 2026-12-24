@@ -1,0 +1,34 @@
+# Changelog
+
+## 0.1.7 (2026-12-24)
+
+- A skill asks for consent in plain text below its full proposal, not with a question dialog that can hide it.
+
+## 0.1.6 (2026-12-24)
+
+- `setup` extends a `date` row that does not mention journal notes.
+
+## 0.1.5 (2026-12-24)
+
+- `setup` no longer adds a second `date` row to the conventions note.
+
+## 0.1.4 (2026-12-24)
+
+- Updated shared workflow and scripts.
+
+## 0.1.3 (2026-12-24)
+
+- Updated shared scripts (time module).
+
+## 0.1.2 (2026-12-24)
+
+- `journal.py` is now a shared script, so the meetings module can create daily notes. No change in behaviour.
+
+## 0.1.1 (2026-12-24)
+
+- Setup shows the plan before it asks for consent.
+- The weekly note lists every item once.
+
+## 0.1.0 (2026-12-24)
+
+- First version.

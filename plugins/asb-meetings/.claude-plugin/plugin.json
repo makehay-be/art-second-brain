@@ -1,0 +1,21 @@
+{
+  "name": "asb-meetings",
+  "displayName": "ART second brain: meetings",
+  "version": "0.1.5",
+  "description": "Turns pasted meeting notes or a dropped transcript into a summary, decisions, actions and open questions, in the daily note or as one note per meeting. Skills: setup, process.",
+  "author": {
+    "name": "Make Hay"
+  },
+  "repository": "https://github.com/makehay-be/art-second-brain",
+  "license": "GPL-3.0-or-later",
+  "keywords": [
+    "obsidian",
+    "safe",
+    "meetings",
+    "transcripts",
+    "actions"
+  ],
+  "dependencies": [
+    "asb-core"
+  ]
+}

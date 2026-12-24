@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs every check before a push. In an emergency: git push --no-verify
+set -e
+root=$(git rev-parse --show-toplevel)
+only_deletes=yes
+while read -r _ local_sha _ _; do
+  case "$local_sha" in *[!0]*) only_deletes=no ;; esac
+done
+[ "$only_deletes" = yes ] && exit 0
+exec python3 "$root/scripts/check.py"

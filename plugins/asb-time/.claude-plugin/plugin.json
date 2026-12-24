@@ -1,0 +1,21 @@
+{
+  "name": "asb-time",
+  "displayName": "ART second brain: time",
+  "version": "0.2.1",
+  "description": "Time bookings in the daily note on projects and areas, with day totals, planned versus actual shares, and an export block for a timesheet tool. Skills: setup, book, report.",
+  "author": {
+    "name": "Make Hay"
+  },
+  "repository": "https://github.com/makehay-be/art-second-brain",
+  "license": "GPL-3.0-or-later",
+  "keywords": [
+    "obsidian",
+    "safe",
+    "time-tracking",
+    "timesheet"
+  ],
+  "dependencies": [
+    "asb-core",
+    "asb-journal"
+  ]
+}

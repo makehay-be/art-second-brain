@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1665 465" width="1665" height="465" role="img" aria-labelledby="t d">
+<title id="t">ART second brain: what happens when you run a skill</title>
+<desc id="d">One skill run: Claude Code hosts the plugin, the skill reads Kit-Config.md through kit_contract.py before it touches the vault, scaffold.py only creates missing files, and the guard hook screens Obsidian CLI calls; connectors are optional.</desc>
+<style>
+  text{font-family:ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;}
+  .hdr{fill:#1A1A1A;font-size:12px;font-weight:700;}
+  .lbl{fill:#1A1A1A;font-size:11.5px;}
+  .ttl{fill:#2c2c2a;font-size:15px;font-weight:700;}
+  .ttl-suffix{fill:#8c8a82;font-size:13px;font-weight:400;}
+  .rel{fill:#4a4a48;font-size:10.5px;}
+  .macro{fill:#7a7872;font-size:8.7px;}
+  .ftr{fill:#8c8a82;font-size:10px;}
+  .ln{stroke:#5A5A5A;stroke-width:1.4;fill:none;}
+</style>
+<defs>
+  <marker id="amk-arrow-filled" markerWidth="11" markerHeight="9" refX="10" refY="4.5" orient="auto">
+    <path d="M0,0 L10,4.5 L0,9 Z" fill="#5A5A5A"/></marker>
+  <marker id="amk-arrow-open" markerWidth="13" markerHeight="11" refX="11" refY="5.5" orient="auto">
+    <path d="M0,0 L11,5.5 L0,11" fill="none" stroke="#5A5A5A" stroke-width="1.4"/></marker>
+  <marker id="amk-arrow-small" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
+    <path d="M0,0 L8,4 L0,8" fill="none" stroke="#5A5A5A" stroke-width="1.2"/></marker>
+  <marker id="amk-triangle-open" markerWidth="13" markerHeight="11" refX="12" refY="5.5" orient="auto">
+    <path d="M0,0 L12,5.5 L0,11 Z" fill="#FCFCFA" stroke="#5A5A5A" stroke-width="1.3"/></marker>
+  <marker id="amk-diamond-filled" markerWidth="15" markerHeight="10" refX="0" refY="5" orient="auto">
+    <path d="M0,5 L7,0 L14,5 L7,10 Z" fill="#5A5A5A"/></marker>
+  <marker id="amk-diamond-open" markerWidth="15" markerHeight="10" refX="0" refY="5" orient="auto">
+    <path d="M0,5 L7,0 L14,5 L7,10 Z" fill="#FCFCFA" stroke="#5A5A5A" stroke-width="1.3"/></marker>
+  <marker id="amk-dot" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+    <circle cx="4" cy="4" r="3.2" fill="#5A5A5A"/></marker>
+</defs>
+<rect x="1" y="1" width="1663" height="463" rx="14" fill="#FCFCFA" stroke="#E7E5DD"/>
+<text class="ttl" x="26" y="27">ART second brain: what happens when you run a skill</text>
+<rect x="1349" y="176" width="187" height="46" rx="2" fill="#FFFFB5" stroke="#A3A339" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><circle cx="1525" cy="186" r="2.6"/><path d="M1525,188.8 L1525,193 M1521,190.5 L1529,190.5 M1525,193 L1522,196 M1525,193 L1528,196"/></g>
+<text class="lbl" x="1362" y="196.0">Product Owner / System</text>
+<text class="lbl" x="1362" y="209.5">Architect</text>
+<rect x="375" y="42" width="694" height="314" rx="2" fill="#C9E7B7" stroke="#5F8F4B" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><circle cx="1059.7" cy="53.8" r="4.2"/><circle cx="1057" cy="56.8" r="4.2" fill="#C9E7B7"/></g>
+<text class="hdr" x="388" y="63.5">Claude Code</text>
+<rect x="388" y="72" width="668" height="271" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="1041" y="80" width="11" height="11"/><rect x="1038" y="82" width="5" height="3"/><rect x="1038" y="86.5" width="5" height="3"/></g>
+<text class="hdr" x="401" y="93.5">asb plugin (installed copy)</text>
+<rect x="401" y="197" width="194" height="46" rx="6" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<path d="M577,207 l8,0 l0,-3 l6,6.5 l-6,6.5 l0,-3 l-8,0 z" fill="none" stroke="#1A1A1A" stroke-width="1.15"/>
+<text class="lbl" x="414" y="223.8">Skill run</text>
+<rect x="401" y="284" width="194" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="580" y="292" width="11" height="11"/><rect x="577" y="294" width="5" height="3"/><rect x="577" y="298.5" width="5" height="3"/></g>
+<text class="lbl" x="414" y="310.8">kit_contract.py</text>
+<rect x="849" y="102" width="194" height="55" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="1028" y="110" width="11" height="11"/><rect x="1025" y="112" width="5" height="3"/><rect x="1025" y="116.5" width="5" height="3"/></g>
+<text class="lbl" x="862" y="133.3">scaffold.py</text>
+<rect x="401" y="102" width="194" height="55" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="580" y="110" width="11" height="11"/><rect x="577" y="112" width="5" height="3"/><rect x="577" y="116.5" width="5" height="3"/></g>
+<text class="lbl" x="414" y="133.3">guard_obsidian_cli.py</text>
+<rect x="625" y="102" width="194" height="55" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<path d="M625,125 L819,125" stroke="#3D9797" stroke-width="1"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="801" y="110" width="14" height="11"/><path d="M801,113.5 L815,113.5"/></g>
+<text class="lbl" x="638" y="144.8">Assets: hubs, templates</text>
+<rect x="1247" y="252" width="392" height="111" rx="2" fill="#C9E7B7" stroke="#5F8F4B" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><circle cx="1629.7" cy="263.8" r="4.2"/><circle cx="1627" cy="266.8" r="4.2" fill="#C9E7B7"/></g>
+<text class="hdr" x="1260" y="273.5">Obsidian vault</text>
+<rect x="1260" y="282" width="168" height="68" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<path d="M1260,305 L1428,305" stroke="#3D9797" stroke-width="1"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="1410" y="290" width="14" height="11"/><path d="M1410,293.5 L1424,293.5"/></g>
+<text class="lbl" x="1273" y="331.3">Kit-Config.md</text>
+<rect x="1458" y="282" width="168" height="68" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<path d="M1458,305 L1626,305" stroke="#3D9797" stroke-width="1"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="1608" y="290" width="14" height="11"/><path d="M1608,293.5 L1622,293.5"/></g>
+<text class="lbl" x="1471" y="324.5">Notes, Conventions,</text>
+<text class="lbl" x="1471" y="338.0">templates</text>
+<rect x="26" y="176" width="194" height="46" rx="2" fill="#C9E7B7" stroke="#5F8F4B" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><circle cx="210.7" cy="187.8" r="4.2"/><circle cx="208" cy="190.8" r="4.2" fill="#C9E7B7"/></g>
+<text class="lbl" x="39" y="202.8">Obsidian CLI (optional)</text>
+<rect x="1349" y="393" width="187" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><path d="M1518,406.5 L1524.2,406.5"/><circle cx="1527.8" cy="406.5" r="3.6"/></g>
+<text class="lbl" x="1362" y="413.0">Connector, level 2-4</text>
+<text class="lbl" x="1362" y="426.5">(optional)</text>
+<polyline class="ln" points="595,209 1349,209" marker-end="url(#amk-arrow-open)"/>
+<rect x="895" y="200.8" width="154" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="972" y="213.2" text-anchor="middle">→ proposal, pause, result</text>
+<polyline class="ln" points="466,284 466,243" marker-end="url(#amk-arrow-open)"/>
+<rect x="389" y="255.2" width="154" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="466" y="267.8" text-anchor="middle">↑ config or ContractError</text>
+<polyline class="ln" points="595,307 1260,307" stroke-dasharray="1.5 3" marker-end="url(#amk-arrow-small)"/>
+<rect x="903" y="298.8" width="49" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="928" y="311.2" text-anchor="middle">→ reads</text>
+<polyline class="ln" points="849,130 819,130" stroke-dasharray="1.5 3" marker-end="url(#amk-arrow-small)"/>
+<polyline class="ln" points="1043,130 1570,130 1570,282" stroke-dasharray="1.5 3" marker-end="url(#amk-arrow-small)"/>
+<rect x="1253" y="121.8" width="107" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="1306" y="134.2" text-anchor="middle">→ creates missing</text>
+<polyline class="ln" points="595,231 1514,231 1514,282" stroke-dasharray="1.5 3" marker-end="url(#amk-arrow-small)"/>
+<rect x="1030" y="222.8" width="49" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="1054" y="235.2" text-anchor="middle">→ edits</text>
+<polyline class="ln" points="220,210 401,210" marker-end="url(#amk-arrow-open)"/>
+<rect x="266" y="201.2" width="90" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="310" y="213.8" text-anchor="middle">→ move, rename</text>
+<polyline class="ln" points="401,130 123,130 123,176"/>
+<rect x="197" y="121.2" width="131" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="262" y="133.8" text-anchor="middle">← blocks unsafe calls</text>
+<polyline class="ln" points="1349,404 381,404 381,232 401,232" marker-end="url(#amk-arrow-open)"/>
+<rect x="841" y="395.8" width="49" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="865" y="408.2" text-anchor="middle">← input</text>
+</svg>

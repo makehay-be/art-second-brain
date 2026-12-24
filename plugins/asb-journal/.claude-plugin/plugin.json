@@ -1,0 +1,21 @@
+{
+  "name": "asb-journal",
+  "displayName": "ART second brain: journal",
+  "version": "0.1.7",
+  "description": "Daily and weekly notes, seven markers for actions, decisions, risks and more, and open-point codes that move into project notes. Skills: setup, daily, weekly, sweep.",
+  "author": {
+    "name": "Make Hay"
+  },
+  "repository": "https://github.com/makehay-be/art-second-brain",
+  "license": "GPL-3.0-or-later",
+  "keywords": [
+    "obsidian",
+    "safe",
+    "journal",
+    "daily-notes",
+    "actions"
+  ],
+  "dependencies": [
+    "asb-core"
+  ]
+}

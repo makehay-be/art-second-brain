@@ -1,0 +1,20 @@
+schema: spec-driven
+
+context: |
+  This repository is a Claude Code plugin marketplace. A plugin is a set of
+  SKILL.md files plus Python scripts (standard library only) that work on the
+  user's Obsidian vault.
+  Everything is generic and in English: no employer, person or internal tool
+  names. scripts/lint-leaks.py checks the artifacts in openspec/ too.
+  Ground rules: CLAUDE.md. Steps for a new module: MAINTENANCE.md.
+
+rules:
+  proposal:
+    - One change per module. Small fixes need no change.
+    - State what is out of scope.
+    - The repository owner agrees to the proposal before building starts.
+  specs:
+    - Describe what the user sees in the vault, not how a script works.
+    - Folder names, field names, values and marker letters come from the configuration; never state a default as fixed.
+  tasks:
+    - End with the checks of CLAUDE.md and a trial run in a session.

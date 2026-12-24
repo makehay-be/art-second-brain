@@ -1,0 +1,48 @@
+# Changelog
+
+## 0.2.9 (2026-12-24)
+
+- `setup` names Folder Notes also when there is nothing to create.
+
+## 0.2.8 (2026-12-24)
+
+- `setup` recommends the Obsidian community plugin Folder Notes, which stays optional.
+
+## 0.2.7 (2026-12-24)
+
+- A skill asks for consent in plain text below its full proposal, not with a question dialog that can hide it.
+
+## 0.2.6 (2026-12-24)
+
+- `new-note` no longer creates an empty meeting note: it points to `/asb-meetings:process`.
+
+## 0.2.5 (2026-12-24)
+
+- The Conventions row for booking fields includes `about`.
+
+## 0.2.4 (2026-12-24)
+
+- Workflow: says which skills write without asking.
+- `new-note` points meeting notes to the meetings module.
+
+## 0.2.3 (2026-12-24)
+
+- Time module support: a Conventions row for the booking fields when that module is on.
+
+## 0.2.2 (2026-12-24)
+
+- Meetings module support: `meeting` type value, and Conventions rows when that module is on.
+
+## 0.2.1 (2026-12-24)
+
+- Setup shows the plan before it writes anything, `Kit-Config.md` included.
+- `scaffold.py plan` previews roles, a module or a new configuration without writing.
+
+## 0.2.0 (2026-12-24)
+
+- Journal module support: `journal` type values, and Home/Conventions rows when the journal is on.
+- Optional `markers` in the configuration and a `{{kit:marker:…}}` placeholder.
+
+## 0.1.0 (2026-11-22)
+
+- First version.

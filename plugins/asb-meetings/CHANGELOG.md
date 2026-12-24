@@ -1,0 +1,27 @@
+# Changelog
+
+## 0.1.5 (2026-12-24)
+
+- A skill asks for consent in plain text below its full proposal, not with a question dialog that can hide it.
+
+## 0.1.4 (2026-12-24)
+
+- `setup` extends a `date` row that does not mention meeting notes.
+
+## 0.1.3 (2026-12-24)
+
+- The summary is set apart from the marker lines.
+- `process` shows the full text before it asks for consent.
+- `setup` no longer adds a second `date` row to the conventions note.
+
+## 0.1.2 (2026-12-24)
+
+- Updated shared workflow and scripts.
+
+## 0.1.1 (2026-12-24)
+
+- Updated shared scripts (time module).
+
+## 0.1.0 (2026-12-24)
+
+- First version.
