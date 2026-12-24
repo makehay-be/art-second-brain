@@ -21,4 +21,4 @@
 
 - [x] 4.1 Unit tests for the parser, plan, report and export
 - [x] 4.2 lint-leaks, build check and plugin validation
-- [ ] 4.3 Trial run of the three skills in a session
+- [x] 4.3 Trial run of the three skills in a session

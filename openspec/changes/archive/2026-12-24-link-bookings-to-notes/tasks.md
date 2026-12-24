@@ -17,4 +17,4 @@
 - [x] 3.1 Unit tests
 - [x] 3.2 `scripts/check.py`
 - [x] 3.3 Confirm in Obsidian that `[[#10 30 Title]]` goes to the heading `### 10:30 Title`
-- [ ] 3.4 Trial run of `book` with meetings in a session
+- [x] 3.4 Trial run of `book` with meetings in a session

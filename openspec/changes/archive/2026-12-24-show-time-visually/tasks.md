@@ -17,4 +17,4 @@
 - [x] 3.1 Unit tests, with names that hold `&` and `<`
 - [x] 3.2 Look at both pictures, for a normal, a crowded and an empty period
 - [x] 3.3 `scripts/check.py`
-- [ ] 3.4 Trial run from the branch, with the pictures in Obsidian in a light and a dark theme, before the merge
+- [x] 3.4 Trial run from the branch before the merge; the pictures were looked at in a browser in both themes, not in Obsidian itself
