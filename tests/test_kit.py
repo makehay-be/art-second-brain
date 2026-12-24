@@ -677,6 +677,8 @@ class TimeTests(unittest.TestCase):
                 for size, (x, y, w, h) in zip(sizes, places):
                     self.assertAlmostEqual(w * h, 180000 * size / sum(sizes), places=3)
                     self.assertTrue(x >= 9.99 and y >= 19.99 and x + w <= 610.01 and y + h <= 320.01)
+        self.assertLess(tv.text_width("Release check", 13), 95)  # fits in the bar of one hour
+        self.assertGreater(tv.text_width("Release check", 13), 88)
         order = [f"p{i}" for i in range(20)]
         self.assertEqual(tv.pick_colours(["p3"], order)["p3"], tv.pick_colours(["p1", "p3", "new"], order)["p3"])
         self.assertEqual(len(set(tv.pick_colours(["p0", "p8", "p16", "a", "b"], order).values())), 5)

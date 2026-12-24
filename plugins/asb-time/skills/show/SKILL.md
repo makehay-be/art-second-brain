@@ -20,13 +20,14 @@ On exit 2, stop and show the message.
 
 - A day, default today: a timeline. A week: add `--week`; any date in that week will do. The user asks for both: do both, with one pause.
 - Another period: only days and weeks have a note to show a picture in. Say so, and offer the weeks or `/asb-time:report`.
+- Take the date as the user gave it, also when it is in the future: do not question it.
 - This writes nothing. It tells what is there:
   - `minutes` is 0: nothing to draw. Say so, suggest `/asb-time:book`, and stop.
   - `shown_in_note` true: the user agreed earlier. Skip step 2 and the edit in step 3.
 
 ## Step 2: pause
 
-In one message: the picture file, the note that will show it and where (`note`, `embed`), and the total. `note_exists` false: say that the note will be created too. Ask for consent.
+Read the note first when it exists, so that you can say what is there. In one message: the picture file, the note that will show it and where (`note`, `embed`), and the total. Name the heading only when you will add it. `note_exists` false: say that the note will be created too. Ask for consent.
 
 ## Step 3: write
 

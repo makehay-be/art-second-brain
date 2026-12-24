@@ -39,8 +39,16 @@ def clock(minutes: int) -> str:
 
 
 def text_width(text: str, size: float) -> float:
-    """A generous estimate: the font of the reader is unknown."""
-    return size * sum(1.05 if unicodedata.east_asian_width(c) in "WF" else 0.62 for c in text)
+    """Slightly wide on purpose: the font of the reader is unknown."""
+    def share(c: str) -> float:
+        if unicodedata.east_asian_width(c) in "WF":
+            return 1.05
+        if c in " .,:;'|!()[]/-ijlftrI":
+            return 0.36
+        if c in "ckszvxyJ":
+            return 0.54
+        return 0.95 if c in "mwMW@%\u2026" else 0.72 if c.isupper() else 0.6
+    return size * sum(map(share, text))
 
 
 def shorten(text: str, size: float, room: float) -> str:
@@ -168,7 +176,7 @@ def timeline(day: dt.date, slots: list[Slot], order: list[str]) -> str:
             body.append(_rect(x(s.start) + 1, y + lane * height, width, height - (1 if count > 1 else 0),
                               colours[name], 4 if count == 1 else 2))
             size = 13 if count == 1 else 11
-            if height >= 14 and text_width(s.text, size) + 14 <= width:
+            if height >= 14 and text_width(s.text, size) + 9 <= width:
                 body.append(_text(x(s.start) + 8, y + lane * height + height / 2 + size * 0.35, s.text, size, "#ffffff"))
             else:
                 unnamed.append(s)
