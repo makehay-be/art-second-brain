@@ -1,6 +1,6 @@
 ---
 name: report
-description: "Reports on booked time: the total of a day, planned versus actual share per project or area for a week or another period, overlaps, gaps and unreadable lines, and an export block to copy into a timesheet tool. Reads only. Use when the user says 'how many hours today', 'where did my week go', 'planned versus actual', 'export my timesheet', 'check my bookings', or runs /asb-time:report."
+description: "Reports on booked time: the total of a day, planned versus actual share per project or area for a week, a PI, an iteration or another period, overlaps, gaps and unreadable lines, and an export block to copy into a timesheet tool. Reads only. Use when the user says 'how many hours today', 'where did my week go', 'planned versus actual', 'export my timesheet', 'check my bookings', or runs /asb-time:report."
 argument-hint: "[day, week or period] [export]"
 ---
 
@@ -26,6 +26,10 @@ This skill only reads: no pause, and it changes no note.
 | another day | `--date YYYY-MM-DD` |
 | a week | `--week`, with `--date` for another week |
 | any other period | `--from YYYY-MM-DD --to YYYY-MM-DD` |
+| this PI, or a PI by name (only with `modules.pi-cadence` true) | `--pi` or `--pi NAME` |
+| this iteration, or one of a PI (same) | `--iteration current`, or `--pi NAME --iteration 3` |
+
+With `--pi` or `--iteration`, start the report with the PI, the iteration and the dates from the JSON. With `--date`, `current` means the PI of that day. With `modules.pi-cadence` false, do not mention PIs.
 
 Use the numbers of the script; never add up yourself. Write minutes as hours and minutes (`7h30`).
 

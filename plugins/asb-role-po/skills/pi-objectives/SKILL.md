@@ -14,7 +14,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/workflow.md`, then run
 `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/kit_contract.py check --role po --vault ${CLAUDE_PROJECT_DIR}`.
 On exit 2, stop and show the message.
 
-Where objectives live: `<areas>/Product-Owner/ART-coordination/<PI name>/`, one note per objective, named `PIO-<PI name>-<nr>-<kebab-name>`. If the `pi-cadence` module is enabled in the configuration, follow its folder convention instead.
+Where objectives live: `<areas>/Product-Owner/ART-coordination/<PI name>/`, one note per objective, named `PIO-<PI name>-<nr>-<kebab-name>`. With `modules.pi-cadence` true, the folder of a PI is what this prints, existing or not: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/pi_calendar.py folder --name <PI name> --vault ${CLAUDE_PROJECT_DIR}`. Use it for the objectives and the summary note, and take the PI name from the calendar (`pi_calendar.py status`, key `known`) when the user says "this PI". On a `ContractError`, stop and show it.
 
 ## Mode: draft (default)
 
@@ -38,6 +38,6 @@ Read the objective notes of the PI and report per objective what weakens it (fea
 5. **Write** the objective notes, then keep the result in the PI summary note `<areas>/Product-Owner/ART-coordination/<PI name>/<PI name>.md` (configured field and value names: type `moc`, status `done`, role `po`, `up` to `[[ART-coordination]]`):
    - a table: objective (link), committed, planned value, actual value;
    - `## Predictability`: the calculation and the percentage.
-   The note exists already: `Edit` those two parts and leave the rest.
+   The note exists already (from an earlier close, or the hub of the PI calendar): `Edit` it, replace those two parts or add the ones that are missing, set status `done` and `updated`, and leave the rest, the `## Iterations` table included.
 
 Wrap up: the objectives written or closed, and the predictability when closing.

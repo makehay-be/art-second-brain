@@ -19,7 +19,9 @@
         (treemap): its path, its line for the note, and whether they exist, as
         JSON. Only --write draws it. --refresh draws it only when it exists.
 PERIOD is [--date YYYY-MM-DD] for one day (default today), --week for the ISO
-week of that date, or --from YYYY-MM-DD --to YYYY-MM-DD.
+week of that date, or --from YYYY-MM-DD --to YYYY-MM-DD. With the pi-cadence
+module, report and export also take --pi [NAME] (default the PI of the date) and
+--iteration LABEL|current, alone or with --pi.
 """
 from __future__ import annotations
 
@@ -36,6 +38,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import journal as jn  # noqa: E402
 import kit_contract as kc  # noqa: E402
+import pi_calendar as pc  # noqa: E402
 import time_views as tv  # noqa: E402
 
 PLAN_NOTE = "Time-plan.md"
@@ -485,6 +488,7 @@ def check(vault: Path, cfg: kc.Config, day: dt.date, text: str) -> dict:
 
 
 def period(a: argparse.Namespace) -> tuple[dt.date, dt.date]:
+    """The days of the arguments, except a PI or iteration: see pi_calendar."""
     if a.first or a.last:
         if not (a.first and a.last) or a.week or a.date:
             raise kc.ContractError("give --from and --to together, without --date or --week")
@@ -496,6 +500,15 @@ def period(a: argparse.Namespace) -> tuple[dt.date, dt.date]:
         return day, day
     monday = day - dt.timedelta(days=day.weekday())
     return monday, monday + dt.timedelta(days=6)
+
+
+def days(vault: Path, cfg: kc.Config, a: argparse.Namespace) -> tuple[dt.date, dt.date, dict]:
+    """First and last day of a report or export, and the PI and iteration when asked by name."""
+    if not (a.pi or a.iteration):
+        return (*period(a), {})
+    if a.first or a.last or a.week:
+        raise kc.ContractError("give --pi or --iteration without --week, --from and --to")
+    return pc.period(vault, cfg, a.pi or "current", a.iteration, a.date or dt.date.today())
 
 
 def main(argv: list[str]) -> int:
@@ -515,6 +528,8 @@ def main(argv: list[str]) -> int:
         if name in ("report", "export"):
             p.add_argument("--from", dest="first", type=dt.date.fromisoformat)
             p.add_argument("--to", dest="last", type=dt.date.fromisoformat)
+            p.add_argument("--pi", nargs="?", const="current")
+            p.add_argument("--iteration")
     a = ap.parse_args(argv)
     try:
         vault = kc._resolve_vault(a.vault)
@@ -522,7 +537,7 @@ def main(argv: list[str]) -> int:
         if not cfg.enabled("time"):
             raise kc.ContractError("module 'time' is not enabled. Run /asb-time:setup first.")
         if a.cmd == "export":
-            text, skipped = export(vault, cfg, *period(a))
+            text, skipped = export(vault, cfg, *days(vault, cfg, a)[:2])
             print(text, end="")
             print(f"{skipped} line(s) left out", file=sys.stderr)
             return 0
@@ -536,7 +551,8 @@ def main(argv: list[str]) -> int:
         elif a.cmd == "draw":
             out = draw(vault, cfg, a.date or dt.date.today(), a.week, a.mode)
         else:
-            out = report(vault, cfg, *period(a))
+            first, last, named = days(vault, cfg, a)
+            out = {**named, **report(vault, cfg, first, last)}
         print(json.dumps(out, indent=2, ensure_ascii=False))
         return 0
     except kc.ContractError as e:

@@ -92,6 +92,9 @@ Tags are only a **filter** in search and graph; frontmatter is the source. Keep 
 <!--if:module-meetings-->
 | Meeting note | `Meeting-YYYY-MM-DD-<kebab-name>` | `Meeting-2027-03-15-event-bus-sync` |
 <!--endif:module-meetings-->
+<!--if:module-pi-cadence-->
+| PI note | exactly the folder name of the PI | `PI-2027-1` |
+<!--endif:module-pi-cadence-->
 | Person stub | `<Full Name>` | `Alex Example` |
 
 > No underscore prefix on hub notes. A hub is named exactly like its folder.
