@@ -1,8 +1,12 @@
 # Changelog
 
-## 0.5.1 (2026-12-25)
+## 0.5.2 (2026-12-25)
 
 - Updated shared files (calendar connector).
+
+## 0.5.1 (2026-12-25)
+
+- Updated shared scripts: switching a module or role on also sets `updated` in Kit-Config.
 
 ## 0.5.0 (2026-12-25)
 
