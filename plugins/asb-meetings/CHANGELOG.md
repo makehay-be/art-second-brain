@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (2026-12-25)
+
+- `process` can take a meeting from your own meeting-notes connector (level 2, read-only). Pasting and files work as before.
+- `setup` offers level 2 when the session has such a connector.
+
 ## 0.1.6 (2026-12-24)
 
 - Updated shared scripts.

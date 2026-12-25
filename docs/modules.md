@@ -10,7 +10,7 @@
 | `connector-calendar` | core | Meetings of the day into the journal, free slots, focus blocks. | 0 type · 1 .ics drop · 2 calendar read · 3 focus-block write |
 | `server` | core | For an always-on machine: a git safety net that commits the vault every quarter hour, webhook receivers, folder watchers, scheduled runs of other skills, a local page server. | enables level 4 |
 
-Still open for `asb-meetings`, which covers levels 0 (paste) and 1 (file-drop) today: level 2, a meeting-notes MCP server, and level 4, a webhook on a new recording (needs `server`).
+Still open for `asb-meetings`, which covers levels 0 (paste), 1 (file-drop) and 2 (your own meeting-notes connector, read-only) today: level 4, a webhook on a new recording (needs `server`).
 
 Still open for `asb-pi-cadence`: reading the PI and iteration dates from a backlog tool (needs a connector).
 
