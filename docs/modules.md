@@ -10,7 +10,7 @@ Still open for `asb-connector-confluence`: a trial against the real service, and
 
 Still open for `asb-connector-ado`: a trial against the real service, and filling PI hubs from iterations.
 
-Still open for `asb-meetings`, which covers levels 0 (paste) and 1 (file-drop) today: level 2, a meeting-notes MCP server, and level 4, a webhook on a new recording (needs `server`).
+Still open for `asb-meetings`, which covers levels 0 (paste), 1 (file-drop) and 2 (your own meeting-notes connector, read-only) today: level 4, a webhook on a new recording (needs `server`).
 
 Still open for `asb-pi-cadence`: reading the PI and iteration dates from a backlog tool (needs a connector).
 

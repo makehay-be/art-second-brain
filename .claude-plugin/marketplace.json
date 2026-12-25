@@ -41,7 +41,7 @@
       "name": "asb-meetings",
       "source": "./plugins/asb-meetings",
       "description": "Turns pasted meeting notes or a dropped transcript into a summary, decisions, actions and open questions, in the daily note or as one note per meeting. Skills: setup, process.",
-      "version": "0.1.11",
+      "version": "0.2.0",
       "category": "productivity",
       "tags": ["obsidian", "safe", "meetings", "transcripts"]
     },

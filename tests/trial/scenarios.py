@@ -97,6 +97,8 @@ class Scenario:
     steps: list[Step]
     base: dict | None = field(default_factory=dict)  # None: an empty folder
     files: dict[str, str] = field(default_factory=dict)
+    servers: dict[str, str] = field(default_factory=dict)  # MCP name -> script in tests/standin
+    allowed: tuple = ()  # tools of those servers the session may call without asking
 
 
 def plugins(*names: str) -> list[str]:
@@ -122,6 +124,7 @@ def daily(date: str, week: str, body: str) -> dict[str, str]:
 
 TIME = {"modules": ["journal", "time"]}
 MEETINGS = {"modules": ["journal", "meetings"]}
+NOTE_READS = tuple(f"mcp__notes__{t}" for t in ("search_meetings", "get_meetings", "get_meeting_transcript"))
 BOOKINGS = {
     **PROJECT,
     **daily("2027-01-04", "2027-W01", "## Time\n\n- 09:00-12:00 Slot search [for:: [[PRJ-booking-portal]]]\n"
@@ -308,5 +311,17 @@ SCENARIOS = [
         consent(contains("60_Journal/2027/2027-01/2027-01-04.md",
                          r"^- 09:00-10:30 .*\[ledger:: 110\]"), links_resolve),
         pause("/asb-time:report week of 2027-01-04", says(r"Support"), says(r"1h30|1:30|1[.,]5")),
+    ]),
+    # meetings level 2, against the stand-in note tool
+    Scenario("meetings-connector", plugins("journal", "meetings"), base=MEETINGS,
+             servers={"notes": "notes_server.py"}, allowed=NOTE_READS, steps=[
+        pause("/asb-meetings:setup Use level 2."),
+        consent(contains("90_Meta/Kit-Config.md", r'"meetings": 2')),
+        pause("/asb-meetings:process Lantern design review of today"),
+        consent(contains("60_Journal/*/*/*.md", r"meeting mtg-7f3a91"),
+                lacks("60_Journal/*/*/*.md", r"(?i)\bsick\b|\[owner:: *\?\]"),
+                lacks("60_Journal/*/*/*.md", r"mtg-2c44d0"), links_resolve),
+        pause("/asb-meetings:process Lantern design review of today", says(r"\d{4}-\d{2}-\d{2}"),
+              new_session=True),
     ]),
 ]

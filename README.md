@@ -43,7 +43,7 @@ Then, in a Claude Code session in your vault folder:
 | `asb-role-architect` | available | Architect area branch, ADR and NFR catalogue folders, a note that explains RCDA, ADR/NFR/enabler templates. Skills: `setup`, `adr`, `nfr`, `rcda`. |
 | `asb-role-po` | available | Product Owner area branch, ART-working folder, PI objective and backlog snapshot templates. Skills: `setup`, `backlog-note`, `pi-objectives`. |
 | `asb-journal` | available | Daily and weekly notes, seven markers (action, candidate, waiting-for, decision, question, risk, fact with subtypes) and open-point codes. Skills: `setup`, `daily`, `weekly`, `sweep`. |
-| `asb-meetings` | available | Turns pasted notes or a dropped transcript (text, Markdown, VTT, SRT, PDF) into a summary, decisions, actions, questions and risks. Skills: `setup`, `process`. |
+| `asb-meetings` | available | Turns pasted notes, a dropped transcript (text, Markdown, VTT, SRT, PDF) or a meeting from your own note tool (read-only) into a summary, decisions, actions, questions and risks. Skills: `setup`, `process`. |
 | `asb-time` | available | Time bookings in the daily note on projects and areas, day totals, planned versus actual, pictures of a day and a week, and an export block for a timesheet tool. Skills: `setup`, `book`, `report`, `show`. |
 | `asb-pi-cadence` | available | The calendar of Program Increments and iterations: one note per PI, where the train is today, and time reports per PI or iteration. Skills: `setup`, `new-pi`, `status`. |
 | `asb-ledger` | available | A tree of numbered accounts over the projects and areas, an account per booking, and guardrails in the time report. Skills: `setup`, `assign`, `overview`. |
