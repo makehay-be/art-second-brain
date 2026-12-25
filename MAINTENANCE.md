@@ -28,7 +28,7 @@ The names to block (organisations, people, internal tools) would leak if they we
 
 ## Checks
 
-`python3 scripts/check.py` runs lint-leaks, the twin check, the unit tests, the OpenSpec validation and the plugin validation. It runs in two places:
+`python3 scripts/check.py` runs lint-leaks, the twin check, the unit tests, the OpenSpec validation, the plugin validation and `scripts/copilot-check.py` (install, skills and guards in GitHub Copilot CLI, with a scripted model; needs `npm install -g @github/copilot`). It runs in two places:
 
 - **pre-push hook**: before every push, on your own machine. It works when CI does not, but only in a clone where the hooks are enabled. A check whose tool (`claude`, `openspec`) is not installed is skipped and reported.
 - **CI**: once per change to a pull request and once per push to `main`. There a missing tool is a failure. The tool versions are pinned in `.github/workflows/ci.yml`.

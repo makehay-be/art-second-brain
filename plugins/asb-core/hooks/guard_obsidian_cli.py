@@ -13,7 +13,8 @@ blocked for the -la of ls.
 
 Fails OPEN: on doubt, a parse error or an unknown shape, the command runs.
 A guard that blocks legitimate work is worse than no guard.
-Block = exit 2 with the reason on stderr; Claude Code shows it to the model.
+Block = a JSON "deny" with the reason on stdout: Claude Code and GitHub Copilot both
+show it to the model (Copilot drops the stderr text of an exit code 2).
 """
 
 import json
@@ -42,9 +43,12 @@ def obsidian_index(tokens):
 
 
 def block(*lines):
-    for line in lines:
-        print(line, file=sys.stderr)
-    sys.exit(2)
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "deny",
+        "permissionDecisionReason": "\n".join(lines),
+    }}))
+    sys.exit(0)
 
 
 def main():

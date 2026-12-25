@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INSTALL = {
     "claude": "npm install -g @anthropic-ai/claude-code",
     "openspec": "npm install -g @fission-ai/openspec",
+    "copilot": "npm install -g @github/copilot",
 }
 
 
@@ -33,6 +34,7 @@ def checks() -> list[tuple[str, list[str]]]:
         ("twins", [py, "scripts/build.py", "--check"]),
         ("unit tests", [py, "-m", "unittest", "discover", "tests"]),
         ("openspec", ["openspec", "validate", "--all", "--strict"]),
+        ("copilot", ["copilot", "scripts/copilot-check.py"]),
         ("marketplace", ["claude", "plugin", "validate", "--strict", "."]),
         *((p.name, ["claude", "plugin", "validate", "--strict", str(p.relative_to(ROOT))]) for p in plugins),
     ]
@@ -44,6 +46,8 @@ def run(check: tuple[str, list[str]]) -> tuple[str, str, str]:
     if not shutil.which(cmd[0]):
         return name, "missing", f"'{cmd[0]}' is not installed: {INSTALL[cmd[0]]}"
     env = {**os.environ, "OPENSPEC_TELEMETRY": "0", "NO_COLOR": "1"}
+    if name == "copilot":  # the script drives the tool; it is listed by the tool so a missing one is reported
+        cmd = [sys.executable, *cmd[1:]]
     r = subprocess.run(cmd, cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                        stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     return name, "ok" if r.returncode == 0 else "failed", r.stdout.strip()

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6 (2026-12-25)
+
+- Works in GitHub Copilot: each skill says how to find its folders when the plugin variables are not filled in.
+
 ## 0.2.5 (2026-12-25)
 
 - `backlog-note` reads a CSV export with a script, and at level 2 or higher through your connector.

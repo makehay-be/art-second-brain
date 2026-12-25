@@ -41,6 +41,29 @@ Then, in a Claude Code session in your vault folder:
 
 `--scope local` keeps the skills active in this vault only. The role plugins depend on `asb-core` and install it automatically.
 
+## GitHub Copilot
+
+VS Code shows the plugins you install with GitHub Copilot CLI, and can also add `makehay-be/art-second-brain` as a plugin marketplace itself (setting `chat.plugins.marketplaces`, experimental). The same marketplace installs in Copilot CLI. Install `asb-core` yourself: Copilot does not install dependencies, and the guard on the Obsidian CLI is part of `asb-core`.
+
+```sh
+copilot plugin marketplace add makehay-be/art-second-brain
+copilot plugin install asb-core@art-second-brain
+copilot plugin install asb-journal@art-second-brain   # and any other module
+```
+
+A skill with a unique name is `/daily`; a shared name needs its plugin, such as `/asb-core:setup`.
+
+| Tool | State |
+|---|---|
+| Claude Code | supported |
+| Copilot CLI | install, skill loading and the guards are checked automatically; no trial run with a real model yet |
+| VS Code (agent mode) | Copilot harness tried on macOS with the core, journal and calendar plugins (stand-in calendar); the other modules not yet |
+| Other editors, Copilot cloud agent | not tried |
+
+In Copilot's Autopilot, or with permissions that approve by themselves, nobody would be asked, so the connector guards refuse every write there; reading still works. Set the chat to Interactive with manual permissions to write. The guards read the mode from Copilot's session log, which is not a documented interface. VS Code's deprecated Local harness keeps no such log and was not tried: use the Copilot harness.
+
+A company setting that allows only managed hooks (`allowManagedHooksOnly`) switches the guards off in VS Code unless an administrator enables the plugin.
+
 ## What you get
 
 | Plugin | Status | Gives you |

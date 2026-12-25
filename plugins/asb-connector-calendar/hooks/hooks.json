@@ -2,7 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__.*[Cc]alendar.*__.*",
+        "matcher": ".*([Cc]alend|[Ee]vent).*",
         "hooks": [
           {
             "type": "command",

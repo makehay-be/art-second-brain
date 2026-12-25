@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2026-12-25)
+
+- Works in GitHub Copilot: each skill says how to find its folders when the plugin variables are not filled in.
+
 ## 0.2.0 (2026-12-25)
 
 - `process` can take a meeting from your own meeting-notes connector (level 2, read-only). Pasting and files work as before.
