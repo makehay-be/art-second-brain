@@ -1,7 +1,7 @@
 {
   "name": "asb-role-architect",
   "displayName": "ART second brain: System Architect",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "System Architect role for the ART second brain: responsibility areas, ADR and NFR folders and templates, and skills for decision records, NFRs and risk- and cost-driven architecture.",
   "author": {
     "name": "Make Hay"
