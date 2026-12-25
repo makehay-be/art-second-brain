@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.14 (2026-12-25)
+
+- Shared scripts: the Confluence connector is a known module, with the write rule and the write log of the connectors.
+
 ## 0.2.13 (2026-12-25)
 
 - Updated shared files (calendar connector).
