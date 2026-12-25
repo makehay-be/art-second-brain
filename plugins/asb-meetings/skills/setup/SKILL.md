@@ -32,4 +32,4 @@ Exit 2 with "not found": the minimal vault is missing. Tell the user to run `/as
 5. **Update `Conventions.md`** with `Edit`, using the configured names, and only where the content is missing: §1 covers `date` for meeting notes (`YYYY-MM-DD`, the day of the meeting), with one row per field: a row that lists `date` but says nothing about meeting notes does not cover it, so extend that row to name meeting notes too; add a row only when no row lists `date`; §2 type list gets the `meeting` value; §4 gets the naming row for the meeting note (`Meeting-YYYY-MM-DD-<kebab-name>`).
 6. **Tell the user** that at level 2 the skills only read from the note tool, and that what they read becomes part of the Claude session. Then where a meeting lands: with the journal module on, under its own heading in the daily note, and in the Meetings folder only on request; with it off, always as one note in the Meetings folder.
 
-Wrap up. Next step: `/asb-meetings:process`.
+Wrap up; after a test read, the report says how many meetings it found. Next step: `/asb-meetings:process`.
