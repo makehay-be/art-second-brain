@@ -134,10 +134,23 @@ def parse_stream(out: str) -> dict:
     return turn
 
 
-def ask(prompt: str, session: str, vault: Path, plugin_dirs: list[Path], a) -> dict:
+def server_args(scenario, folder: Path) -> list[str]:
+    """The stand-in MCP servers of a scenario; each logs or keeps its state in the scenario folder."""
+    if not scenario.servers:
+        return []
+    servers = {name: {"command": sys.executable,
+                      "args": [str(ROOT / "tests" / "standin" / script), str(folder / f"{name}.json")]}
+               for name, script in scenario.servers.items()}
+    config = folder / "mcp.json"
+    config.write_text(json.dumps({"mcpServers": servers}), encoding="utf-8")
+    return ["--mcp-config", str(config)]
+
+
+def ask(prompt: str, session: str, vault: Path, plugin_dirs: list[Path], a, servers: list[str] = [],
+        allowed: tuple = ()) -> dict:
     cmd = [a.claude, "-p", prompt, "--output-format", "stream-json", "--verbose",
-           "--permission-mode", a.permission_mode, "--allowedTools", TOOLS,
-           "--strict-mcp-config"]
+           "--permission-mode", a.permission_mode, "--allowedTools", ",".join([TOOLS, *allowed]),
+           "--strict-mcp-config", *servers]
     if not a.user_settings:
         cmd += ["--setting-sources", "project,local"]
     for d in plugin_dirs:
@@ -241,12 +254,13 @@ def run_scenario(scenario, a) -> dict:
             return {**row, "state": "built"}
         session = ""
         plugin_dirs = [a.plugins / p for p in scenario.plugins]
+        servers = server_args(scenario, folder)
         for number, step in enumerate(scenario.steps, 1):
             before = snapshot(vault)
             if step.new_session:
                 session = ""
             a.progress.step(scenario.name, number, len(scenario.steps))
-            turn = ask(step.prompt, session, vault, plugin_dirs, a)
+            turn = ask(step.prompt, session, vault, plugin_dirs, a, servers, scenario.allowed)
             after = snapshot(vault)
             done = changes(before, after)
             session = turn["session"] or session
