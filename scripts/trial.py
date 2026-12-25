@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""trial — the trial run of the skills, headless and the same every time.
+
+    trial.py                  run every scenario of tests/trial/scenarios.py
+    trial.py -k meetings      only scenarios whose name contains "meetings"
+    trial.py --list           name the scenarios and stop
+    trial.py --dry-run        build the test vaults, start no Claude session
+
+Each scenario builds its own vault from the plugins' assets and invented notes,
+sends its prompts to `claude -p --plugin-dir ...`, answers the consent question
+with `--resume`, and checks the files. At a pause, nothing may have changed.
+It needs a signed-in `claude` command and uses your Claude usage.
+
+It writes only below --out (default: a new temporary folder) and keeps vaults
+and transcripts there. The sessions may run `python3`, and may edit files in
+their own vault. Exit code 1 when a scenario fails.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCENARIOS = ROOT / "tests" / "trial" / "scenarios.py"
+TOOLS = "Bash(python3:*),Bash(ls:*),Bash(command -v:*),Bash(date:*),Read,Glob,Grep,Skill"
+
+
+def load_scenarios(path: Path = SCENARIOS) -> list:
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location("trial_scenarios", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module.SCENARIOS
+
+
+def snapshot(vault: Path) -> dict[str, str]:
+    """relative path -> content hash; a folder has an empty hash"""
+    out = {}
+    for p in sorted(vault.rglob("*")):
+        rel = p.relative_to(vault)
+        if rel.parts[0] != ".claude":
+            out[rel.as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else ""
+    return out
+
+
+def changes(before: dict, after: dict) -> list[str]:
+    return sorted([f"new {p}" for p in after.keys() - before.keys()]
+                  + [f"removed {p}" for p in before.keys() - after.keys()]
+                  + [f"changed {p}" for p in before.keys() & after.keys() if before[p] != after[p]])
+
+
+def script(plugins: Path, name: str, *args: str) -> None:
+    subprocess.run([sys.executable, str(plugins / "asb-core" / "scripts" / name), *args],
+                   check=True, capture_output=True, text=True)
+
+
+def build_vault(scenario, vault: Path, plugins: Path) -> None:
+    """The starting state, without Claude: what the setup skills would have laid out."""
+    vault.mkdir(parents=True)
+    base = scenario.base
+    if base is not None:
+        roles = ",".join(base.get("roles", []))
+        script(plugins, "scaffold.py", "init", "--vault", str(vault), "--roles", roles)
+
+        def apply(plugin: str) -> None:
+            assets = plugins / plugin / "assets"
+            extra = []
+            if (assets / "vault-both-roles").is_dir():
+                extra = ["--assets-if", f"both-roles={assets / 'vault-both-roles'}"]
+            script(plugins, "scaffold.py", "apply", "--vault", str(vault), "--assets", str(assets / "vault"), *extra)
+
+        apply("asb-core")
+        for role in base.get("roles", []):
+            apply(f"asb-role-{role}")
+        for module in base.get("modules", []):
+            # The module's own copy knows the module, also one that is not on main yet.
+            own = plugins / f"asb-{module}" / "scripts"
+            subprocess.run([sys.executable, str(own / "kit_contract.py"), "enable", "--module", module,
+                            "--vault", str(vault)], check=True, capture_output=True, text=True)
+            subprocess.run([sys.executable, str(own / "scaffold.py"), "apply", "--vault", str(vault), "--assets",
+                            str(plugins / f"asb-{module}" / "assets" / "vault")],
+                           check=True, capture_output=True, text=True)
+        if "meetings" in base.get("modules", []):
+            note = vault / "90_Meta" / "Kit-Config.md"
+            text = note.read_text(encoding="utf-8")
+            head, sep, tail = text.partition('"levels"')
+            note.write_text(head + sep + tail.replace('"meetings": 0', '"meetings": 1', 1), encoding="utf-8")
+    today = dt.date.today().isoformat()
+    for rel, content in scenario.files.items():
+        target = vault / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content.replace("{today}", today), encoding="utf-8")
+
+
+def parse_stream(out: str) -> dict:
+    """What one `claude -p --output-format stream-json` call said and did."""
+    turn = {"session": "", "text": [], "tools": [], "denied": [], "error": "no result line", "cost": 0.0}
+    for line in out.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") == "assistant":
+            for block in event["message"]["content"]:
+                if block["type"] == "text":
+                    turn["text"].append(block["text"])
+                elif block["type"] == "tool_use":
+                    turn["tools"].append(block["name"])
+        elif event.get("type") == "result":
+            turn["session"] = event.get("session_id", "")
+            turn["cost"] = event.get("total_cost_usd") or 0.0
+            turn["denied"] = [f"{d.get('tool_name')}: {json.dumps(d.get('tool_input'))[:200]}"
+                              for d in event.get("permission_denials", [])]
+            turn["error"] = str(event.get("result")) if event.get("is_error") else ""
+    turn["text"] = "\n\n".join(turn["text"])
+    return turn
+
+
+def ask(prompt: str, session: str, vault: Path, plugin_dirs: list[Path], a) -> dict:
+    cmd = [a.claude, "-p", prompt, "--output-format", "stream-json", "--verbose",
+           "--permission-mode", "acceptEdits", "--allowedTools", TOOLS,
+           "--strict-mcp-config"]
+    if not a.user_settings:
+        cmd += ["--setting-sources", "project,local"]
+    for d in plugin_dirs:
+        cmd += ["--plugin-dir", str(d)]
+    if a.model:
+        cmd += ["--model", a.model]
+    if session:
+        cmd += ["--resume", session]
+    try:
+        r = subprocess.run(cmd, cwd=vault, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=a.timeout)
+    except subprocess.TimeoutExpired:
+        return {**parse_stream(""), "error": f"no answer within {a.timeout} seconds"}
+    turn = parse_stream(r.stdout)
+    if r.returncode and (not turn["error"] or turn["error"] == "no result line"):
+        turn["error"] = (r.stderr or r.stdout).strip()[-500:] or f"exit code {r.returncode}"
+    return turn
+
+
+def run_scenario(scenario, a) -> dict:
+    row = {"name": scenario.name, "state": "ok", "problems": [], "warnings": [], "cost": 0.0}
+    missing = [p for p in scenario.plugins if not (a.plugins / p).is_dir()]
+    if missing:
+        return {**row, "state": "skipped", "problems": [f"not in {a.plugins}: {', '.join(missing)}"]}
+    folder = a.out / scenario.name
+    vault = folder / "vault"
+    try:
+        build_vault(scenario, vault, a.plugins)
+        if a.dry_run:
+            return {**row, "state": "built"}
+        session = ""
+        plugin_dirs = [a.plugins / p for p in scenario.plugins]
+        for number, step in enumerate(scenario.steps, 1):
+            before = snapshot(vault)
+            if step.new_session:
+                session = ""
+            turn = ask(step.prompt, session, vault, plugin_dirs, a)
+            after = snapshot(vault)
+            done = changes(before, after)
+            session = turn["session"] or session
+            row["cost"] += turn["cost"]
+            (folder / f"turn-{number}.md").write_text(
+                f"# Prompt\n\n{step.prompt}\n\n# Answer\n\n{turn['text']}\n\n# Changes\n\n"
+                + "".join(f"- {c}\n" for c in done), encoding="utf-8")
+            where = f"turn {number}"
+            row["warnings"] += [f"{where}: denied {d}" for d in turn["denied"]]
+            if turn["error"]:
+                row["problems"].append(f"{where}: {turn['error']}")
+                break
+            if "AskUserQuestion" in turn["tools"]:
+                row["problems"].append(f"{where}: asked with a question tool instead of plain text")
+            if step.writes_nothing and done:
+                row["problems"].append(f"{where}: wrote before consent or in a read-only step: {', '.join(done[:8])}")
+            for check in step.checks:
+                if problem := check(vault, before, after, turn["text"]):
+                    row["problems"].append(f"{where}: {problem}")
+            if row["problems"]:  # later turns build on this one
+                break
+    except (OSError, subprocess.CalledProcessError) as e:
+        row["problems"].append(getattr(e, "stderr", "") or str(e))
+    if row["problems"]:
+        row["state"] = "failed"
+    return row
+
+
+def report(rows: list[dict], a) -> str:
+    def git(*args: str) -> str:
+        r = subprocess.run(["git", "-C", str(a.plugins), *args], capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else ""
+
+    commit = git("rev-parse", "--short", "HEAD") or "unknown"
+    if git("status", "--porcelain", "--", "."):
+        commit += " with uncommitted changes"
+    lines = [f"# Trial run, {dt.datetime.now():%Y-%m-%d %H:%M}", "", f"Plugins: commit {commit}.", ""]
+    for row in rows:
+        lines.append(f"- **{row['state']}** {row['name']}")
+        lines += [f"  - {p}" for p in row["problems"]]
+        lines += [f"  - warning, {w}" for w in row["warnings"]]
+    count = {s: sum(r["state"] == s for r in rows) for s in ("ok", "failed", "skipped", "built")}
+    lines += ["", ", ".join(f"{n} {s}" for s, n in count.items() if n)
+              + f". Reported cost: ${sum(r['cost'] for r in rows):.2f}.",
+              "", "Not covered: permission prompts, how answers and notes look, and Obsidian."]
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("-k", action="append", default=[], metavar="TEXT", help="only scenarios with TEXT in the name")
+    ap.add_argument("--list", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--jobs", type=int, default=4, help="scenarios side by side (default 4)")
+    ap.add_argument("--out", type=Path, help="empty or new folder for vaults, transcripts and report")
+    ap.add_argument("--plugins", type=Path, default=ROOT / "plugins", help="plugins folder under test")
+    ap.add_argument("--model")
+    ap.add_argument("--timeout", type=int, default=900, help="seconds per turn")
+    ap.add_argument("--claude", default=os.environ.get("CLAUDE_BIN", "claude"))
+    ap.add_argument("--user-settings", action="store_true",
+                    help="also load your user settings, installed plugins included")
+    a = ap.parse_args(argv)
+    chosen = [s for s in load_scenarios() if not a.k or any(k in s.name for k in a.k)]
+    if a.list:
+        print("\n".join(s.name for s in chosen))
+        return 0
+    if not chosen:
+        print("No scenario matches.", file=sys.stderr)
+        return 1
+    a.plugins = a.plugins.resolve()
+    if a.out and a.out.exists() and any(a.out.iterdir()):
+        print(f"{a.out} is not empty: give a new folder.", file=sys.stderr)
+        return 1
+    if not a.dry_run and not shutil.which(a.claude):
+        print(f"'{a.claude}' is not installed.", file=sys.stderr)
+        return 1
+    a.out = a.out.resolve() if a.out else Path(tempfile.mkdtemp(prefix="asb-trial-"))
+
+    def run(scenario) -> dict:
+        row = run_scenario(scenario, a)
+        print(f"{row['state']:8}{row['name']}", flush=True)
+        return row
+
+    with ThreadPoolExecutor(max_workers=max(a.jobs, 1)) as pool:
+        rows = list(pool.map(run, chosen))
+    text = report(rows, a)
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "report.md").write_text(text, encoding="utf-8")
+    print(f"\n{text}\nReport, vaults and transcripts: {a.out}")
+    return 1 if any(r["state"] == "failed" for r in rows) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
