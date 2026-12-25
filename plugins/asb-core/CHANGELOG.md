@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.11 (2026-12-25)
+
+- The `ledger` field in the conventions, with the ledger module.
+- Updated shared scripts.
+
+## 0.2.10 (2026-12-24)
+
+- Naming row for the PI note in the conventions, with the pi-cadence module.
+- Updated shared scripts.
+
 ## 0.2.9 (2026-12-24)
 
 - `setup` names Folder Notes also when there is nothing to create.

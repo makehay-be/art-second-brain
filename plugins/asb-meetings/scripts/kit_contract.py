@@ -35,7 +35,7 @@ MODULES = (
     "connector-ado", "connector-confluence", "connector-calendar", "server",
 )
 # Modules that exist as plugins today. The others are planned.
-AVAILABLE_MODULES: tuple[str, ...] = ("journal", "meetings", "time")
+AVAILABLE_MODULES: tuple[str, ...] = ("journal", "meetings", "ledger", "time", "pi-cadence")
 INTEGRATIONS = ("meetings", "ado", "confluence", "calendar")
 LEVELS = {
     0: "manual (paste into the chat)",

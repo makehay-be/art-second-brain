@@ -1,0 +1,24 @@
+---
+name: overview
+description: "Shows the account tree of the ledger, the projects and areas per account, and those without one. Reads only. Use when the user says 'show my accounts', 'which account is this project on', 'what is not linked to an account yet', or runs /asb-ledger:overview."
+argument-hint: "[account number]"
+---
+
+# Ledger overview
+
+Vault root: `${CLAUDE_PROJECT_DIR}`.
+
+## Stage 0
+
+Read `${CLAUDE_PLUGIN_ROOT}/references/workflow.md`, then run
+`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/kit_contract.py check --module ledger --vault ${CLAUDE_PROJECT_DIR}`.
+On exit 2, stop and show the message.
+
+This skill only reads: no pause, and it changes no note.
+
+## Steps
+
+1. `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.py overview --vault ${CLAUDE_PROJECT_DIR}`
+2. Show the tree, indented by `depth`, with the guardrails and the linked projects and areas by name. Then `unlinked`, `unknown` (a number that is not in the tree) and `problems`, only when there are any.
+
+With `modules.time` true, point to `/asb-time:report` for the time per account. Next step when something is unlinked: `/asb-ledger:assign`.
