@@ -10,4 +10,4 @@
 
 - [x] 2.1 Unit tests
 - [x] 2.2 lint-leaks, build check, spec and plugin validation
-- [ ] 2.3 Trial run of the skills in a session
+- [x] 2.3 Trial run of the skills in a session, in Claude Code
