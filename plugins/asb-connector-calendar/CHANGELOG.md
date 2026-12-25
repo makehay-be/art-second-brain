@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 (2026-12-25)
+
+- `setup` no longer names only Claude Code when it says what no guard covers.
+
 ## 0.1.3 (2026-12-25)
 
 - Works in GitHub Copilot: each skill says how to find its folders when the plugin variables are not filled in.

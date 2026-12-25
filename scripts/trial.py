@@ -95,11 +95,14 @@ def build_vault(scenario, vault: Path, plugins: Path) -> None:
             subprocess.run([sys.executable, str(own / "scaffold.py"), "apply", "--vault", str(vault), "--assets",
                             str(plugins / f"asb-{module}" / "assets" / "vault")],
                            check=True, capture_output=True, text=True)
-        if "meetings" in base.get("modules", []):
+        levels = {**({"meetings": 1} if "meetings" in base.get("modules", []) else {}), **base.get("levels", {})}
+        if levels:
             note = vault / "90_Meta" / "Kit-Config.md"
             text = note.read_text(encoding="utf-8")
             head, sep, tail = text.partition('"levels"')
-            note.write_text(head + sep + tail.replace('"meetings": 0', '"meetings": 1', 1), encoding="utf-8")
+            for name, level in levels.items():
+                tail = tail.replace(f'"{name}": 0', f'"{name}": {level}', 1)
+            note.write_text(head + sep + tail, encoding="utf-8")
     today = dt.date.today().isoformat()
     for rel, content in scenario.files.items():
         target = vault / rel
@@ -141,9 +144,14 @@ def server_args(scenario, folder: Path) -> list[str]:
     servers = {name: {"command": sys.executable,
                       "args": [str(ROOT / "tests" / "standin" / script), str(folder / f"{name}.json")]}
                for name, script in scenario.servers.items()}
+    prompt_tool = []
+    if scenario.approve is not None:  # someone to answer what a guard asks
+        servers["approver"] = {"command": sys.executable, "args": [
+            str(ROOT / "tests" / "standin" / "approver_server.py"), str(folder / "asked.json"), *scenario.approve]}
+        prompt_tool = ["--permission-prompt-tool", "mcp__approver__approve"]
     config = folder / "mcp.json"
     config.write_text(json.dumps({"mcpServers": servers}), encoding="utf-8")
-    return ["--mcp-config", str(config)]
+    return ["--mcp-config", str(config), *prompt_tool]
 
 
 def ask(prompt: str, session: str, vault: Path, plugin_dirs: list[Path], a, servers: list[str] = [],

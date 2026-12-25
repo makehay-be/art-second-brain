@@ -17,4 +17,4 @@
 
 - [x] 3.1 README, MAINTENANCE
 - [x] 3.2 Version bumps and changelogs
-- [ ] 3.3 `python3 scripts/check.py` and a trial run with a real model in VS Code
+- [x] 3.3 `python3 scripts/check.py` and a trial run with a real model in VS Code

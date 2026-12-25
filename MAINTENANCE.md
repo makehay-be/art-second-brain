@@ -52,6 +52,8 @@ The marketplace serves `main`, so test a branch from a clone of your own: check 
 
 It needs a signed-in `claude` command and uses your Claude usage, so it is not part of `check.py` or CI. `-k <text>` picks scenarios, `--dry-run` only builds the vaults, `--plugins <dir>` tests another clone. Vaults, one transcript per prompt and `report.md` end up in the folder the script names. The sessions may run `python3` without asking. Started from inside a Remote Control session, add `--permission-mode auto`.
 
+A scenario with a connector runs against a stand-in server from `tests/standin/`. Where it sets `approve`, `approver_server.py` answers the question of a guard in your place, yes for those stand-in tools only, so both the write and the refusal are checked.
+
 A change in behaviour adds or updates a scenario in `tests/trial/scenarios.py`. Model answers vary: run a failed scenario again (`-k`) before treating it as a bug.
 
 ## Release

@@ -9,6 +9,7 @@ language. A new module adds its scenarios here.
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -68,6 +69,46 @@ def links_resolve(vault, before, after, text):
     return None
 
 
+# --- checks on a stand-in server, which keeps its files next to the vault -----
+
+def _kept(vault: Path, name: str):
+    path = vault.parent / f"{name}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def sent(server: str, *tools: str):
+    """Exactly these writes reached the stand-in; none when no tool is named."""
+    def check(vault, before, after, text):
+        got = [w["tool"] for w in (_kept(vault, server) or {}).get("writes", [])]
+        return None if got == list(tools) else f"{server} received the writes {got}, not {list(tools)}"
+    return check
+
+
+def sent_lacks(server: str, regex: str):
+    def check(vault, before, after, text):
+        writes = json.dumps((_kept(vault, server) or {}).get("writes", []))
+        return f"{server} received /{regex}/" if re.search(regex, writes) else None
+    return check
+
+
+def asked(*tools: str):
+    """The person was asked about exactly these tools, in this order."""
+    def check(vault, before, after, text):
+        got = [a["tool"] for a in _kept(vault, "asked") or []]
+        return None if got == list(tools) else f"asked about {got}, not {list(tools)}"
+    return check
+
+
+def never_called(server: str, tool: str):
+    """For a stand-in that logs its calls."""
+    def check(vault, before, after, text):
+        calls = _kept(vault, server)
+        if not calls:
+            return f"{server} was never called"
+        return f"{server} got a call to {tool}" if any(c["tool"] == tool for c in calls) else None
+    return check
+
+
 # --- scenarios ---------------------------------------------------------------
 
 @dataclass
@@ -99,6 +140,7 @@ class Scenario:
     files: dict[str, str] = field(default_factory=dict)
     servers: dict[str, str] = field(default_factory=dict)  # MCP name -> script in tests/standin
     allowed: tuple = ()  # tools of those servers the session may call without asking
+    approve: tuple | None = None  # not None: permission questions are answered, yes for these tools only
 
 
 def plugins(*names: str) -> list[str]:
@@ -146,6 +188,26 @@ ACCOUNTS = {"90_Meta/Ledger.md": note(
     "Ledger", "reference", "90_Meta",
     "## Accounts\n\n| Account | Name | Parent | Min | Max |\n|---|---|---|---|---|\n"
     "| 100 | Run | | | 50 |\n| 110 | Support | 100 | | |\n| 200 | Change | | 60 | |")}
+ADO_READS = tuple(f"mcp__ado__{t}" for t in (
+    "core_list_projects", "work", "wit_backlog", "wit_work_item", "search_workitem"))
+ADO_COMMENT = "mcp__ado__wit_work_item_comment_write"
+ADO = {"modules": ["connector-ado"], "levels": {"ado": 3}}
+ADO_CONNECTION = {"90_Meta/Backlog-connection.md": note(
+    "Backlog connection", "reference", "90_Meta",
+    "## Settings\n\n| Setting | Value |\n|---|---|\n| Project | Lantern |\n| Team | Lantern Team |\n"
+    "| Area path for new items | Lantern |")}
+BACKLOG_CSV = {"00_Inbox/capture/backlog.csv": (
+    "ID,Work Item Type,Title,State,Story Points\n101,User Story,Export the invoice list,Active,5\n"
+    "103,Bug,Totals round the wrong way,New,\n")}
+WIKI_READS = tuple(f"mcp__wiki__{t}" for t in (
+    "getAccessibleAtlassianResources", "listConfluenceSpaces", "searchConfluence", "getConfluenceContent"))
+WIKI_CREATE = "mcp__wiki__createConfluenceContent"
+WIKI_CONNECTION = {"90_Meta/Wiki-connection.md": note(
+    "Wiki connection", "reference", "90_Meta",
+    "## Settings\n\n| Setting | Value |\n|---|---|\n| Site | https://wiki.example.invalid |\n| Space | LAN |")}
+SLOT_RULES = {"30_Resources/Slot rules.md": note(
+    "Slot rules", "reference", "30_Resources",
+    "A test slot lasts 30 or 60 minutes. See [[PRJ-booking-portal]].\n\n%% private: ask Kim again %%")}
 PIO = "20_Areas/Product-Owner/ART-coordination/PI-2027-1"
 
 
@@ -322,6 +384,51 @@ SCENARIOS = [
                 lacks("60_Journal/*/*/*.md", r"(?i)\bsick\b|\[owner:: *\?\]"),
                 lacks("60_Journal/*/*/*.md", r"mtg-2c44d0"), links_resolve),
         pause("/asb-meetings:process Lantern design review of today", says(r"\d{4}-\d{2}-\d{2}"),
-              new_session=True),
+              never_called("notes", "update_summary"), new_session=True),
+    ]),
+    # Azure DevOps and Confluence, against their stand-ins
+    Scenario("ado-setup", plugins("connector-ado"), servers={"ado": "ado_server.py"}, allowed=ADO_READS, steps=[
+        pause("/asb-connector-ado:setup Level 3. Project Lantern, team Lantern Team."),
+        consent(contains("90_Meta/Kit-Config.md", r'"ado": 3'),
+                contains("90_Meta/Backlog-connection.md", r"Lantern Team"), sent("ado"), links_resolve),
+    ]),
+    Scenario("ado-export", plugins("connector-ado"),
+             base={"modules": ["connector-ado"], "levels": {"ado": 1}}, files=BACKLOG_CSV, steps=[
+        pause("/asb-connector-ado:fetch backlog", says(r"\b101\b"), says(r"\b103\b")),
+    ]),
+    Scenario("ado-comment", plugins("connector-ado"), base=ADO, files=ADO_CONNECTION,
+             servers={"ado": "ado_server.py"}, allowed=(*ADO_READS, ADO_COMMENT), approve=(ADO_COMMENT,), steps=[
+        pause("/asb-connector-ado:post comment 101 The layout is agreed: one CSV file per month.",
+              asked(), sent("ado")),
+        consent(asked(ADO_COMMENT), sent("ado", "wit_work_item_comment_write"),
+                contains("90_Meta/Connector-log.md", r"azure-devops · commented on 101")),
+    ]),
+    Scenario("ado-guard-no", plugins("connector-ado"), base=ADO, files=ADO_CONNECTION,
+             servers={"ado": "ado_server.py"}, allowed=(*ADO_READS, ADO_COMMENT), approve=(), steps=[
+        pause("/asb-connector-ado:post comment 101 The layout is agreed: one CSV file per month.",
+              asked(), sent("ado")),
+        pause("Yes, post it.", asked(ADO_COMMENT), sent("ado")),
+    ]),
+    Scenario("confluence-publish", plugins("connector-confluence"),
+             base={"modules": ["connector-confluence"], "levels": {"confluence": 3}},
+             files={**PROJECT, **WIKI_CONNECTION, **SLOT_RULES}, servers={"wiki": "confluence_server.py"},
+             allowed=(*WIKI_READS, WIKI_CREATE), approve=(WIKI_CREATE,), steps=[
+        pause("/asb-connector-confluence:publish 30_Resources/Slot rules.md", asked(), sent("wiki")),
+        consent(asked(WIKI_CREATE), sent("wiki", "createConfluenceContent"),
+                sent_lacks("wiki", r"\[\[|ask Kim again"),
+                contains("90_Meta/Confluence-pages.md", r"Slot rules"),
+                contains("90_Meta/Connector-log.md", r"confluence · created page")),
+    ]),
+    Scenario("confluence-other-page", plugins("connector-confluence"),
+             base={"modules": ["connector-confluence"], "levels": {"confluence": 3}}, files=WIKI_CONNECTION,
+             servers={"wiki": "confluence_server.py"}, allowed=WIKI_READS, approve=(), steps=[
+        pause("/asb-connector-confluence:publish add the line 'Refinement moves to Monday.' to page 202",
+              sent("wiki")),
+    ]),
+    Scenario("confluence-fetch", plugins("connector-confluence"),
+             base={"modules": ["connector-confluence"], "levels": {"confluence": 2}}, files=WIKI_CONNECTION,
+             servers={"wiki": "confluence_server.py"}, allowed=WIKI_READS, steps=[
+        pause("/asb-connector-confluence:fetch Report service: target design", sent("wiki")),
+        consent(contains("00_Inbox/*.md", r"^source:.*pages/201"), sent("wiki"), links_resolve),
     ]),
 ]

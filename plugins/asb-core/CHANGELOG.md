@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.17 (2026-12-25)
+
+- The notes that `setup` puts in the meta folder speak of the plugins and skills, not of one assistant.
+
 ## 0.2.16 (2026-12-25)
 
 - Works in GitHub Copilot: each skill says how to find its folders when the plugin variables are not filled in.

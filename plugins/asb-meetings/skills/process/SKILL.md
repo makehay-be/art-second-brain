@@ -34,7 +34,7 @@ Level 2 or higher only, and only when no text or file is given. Use the meeting-
 3. **Read only that meeting**: its notes and, where the tool gives one, its transcript, to the end, in parts. Take owners, decisions and dates from the transcript; the tool's own summary can get them wrong. No transcript or no access to it: work from the notes, say so, and do not try another way to get it. A meeting still going on: say the text is provisional and ask whether to wait.
 4. **Note the reference**: the name of the tool, the id of the meeting and its address when the tool gives one.
 
-No meeting-note tool in the session, or it fails: say so in one line and continue at level 1. A tool that asks to sign in: tell the user to do that in Claude.
+No meeting-note tool in the session, or it fails: say so in one line and continue at level 1. A tool that asks to sign in: tell the user to do that in the settings of their assistant.
 
 ### Files and repeat runs
 

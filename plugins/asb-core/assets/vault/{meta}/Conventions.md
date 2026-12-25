@@ -13,7 +13,7 @@
 # Conventions
 
 > [!abstract] One screen, rules only
-> Every note follows these rules, and every Claude skill of the ART second brain plugins reads them. Field names and values below match [[Kit-Config]]; if you rename a field or value there, rename it here too. On conflict, [[Kit-Config]] wins.
+> Every note follows these rules, and every skill of the ART second brain plugins reads them. Field names and values below match [[Kit-Config]]; if you rename a field or value there, rename it here too. On conflict, [[Kit-Config]] wins.
 
 ## 1. Frontmatter fields
 

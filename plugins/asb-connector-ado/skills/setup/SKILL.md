@@ -32,6 +32,6 @@ Exit 2 with "not found": the minimal vault is missing. Tell the user to run `/as
    - set `levels.ado` in `Kit-Config.md` to the chosen level, and run `kit_contract.py check` to validate;
    - `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py apply --vault ${CLAUDE_PROJECT_DIR} --assets ${CLAUDE_PLUGIN_ROOT}/assets/vault`
    - `Edit` the table in `<meta>/Backlog-connection.md` with the project, team and area path the user gave. Leave unknown cells empty.
-6. **Tell the user** what is protected: Claude Code asks before every known write tool of the server runs, also outside these skills. A server with other tool names is not covered. At level 2 the server's own read-only mode (header `X-MCP-Readonly`) is the stronger protection.
+6. **Tell the user** what is protected: a guard makes the assistant ask before every known write tool of the server runs, also outside these skills; in Copilot's Autopilot, or when Copilot approves by itself, it refuses the write. A server with other tool names is not covered. At level 2 the server's own read-only mode (header `X-MCP-Readonly`) is the stronger protection.
 
 Wrap up. Next step: `/asb-connector-ado:fetch`.

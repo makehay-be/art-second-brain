@@ -35,7 +35,7 @@ Show, in the message itself: the project, the action, the item (id and title) or
 
 ## Step 3: write once
 
-After the yes: `wit_work_item_write` with `create`, or `wit_work_item_comment_write` with `add` (or the server's tool that does the same). Claude Code asks once more before the tool runs. When the call fails or the answer is unclear, do not repeat it: read back (search by title, or list the comments) and report what you find.
+After the yes: `wit_work_item_write` with `create`, or `wit_work_item_comment_write` with `add` (or the server's tool that does the same). The guard of this plugin asks once more before the tool runs; where GitHub Copilot would answer that question by itself, it refuses the write. When the call fails or the answer is unclear, do not repeat it: read back (search by title, or list the comments) and report what you find.
 
 ## Step 4: log
 
