@@ -87,6 +87,16 @@ Every integration climbs the same ladder. A skill reads the configured level and
 
 *The two ArchiMate views are generated with the [archimate-kit](https://github.com/makehay-be/archimate-kit) plugin from `docs/img/*.json` (command in each spec's `_provenance` key, house rules in `.archimate-kit/house-rules.md`); the other two by `scripts/diagrams.py`. Never edit an SVG by hand.*
 
+## Ambition: a day and week rhythm (planned)
+
+The modules are building blocks. What is still missing is the order in which to use them. The aim is an optional rhythm on top: day start, day close, week start and week close, next to the PI and iteration cadence that SAFe already gives.
+
+- A step appears only when its module is on. With the journal alone, a day start is short.
+- A step can be skipped, and writes the same way its module does today.
+- It works when you run it by hand. The planned `server` module could later prepare it at set hours.
+
+None of this is available yet.
+
 ## Requirements
 
 - Claude Code with plugin support.
