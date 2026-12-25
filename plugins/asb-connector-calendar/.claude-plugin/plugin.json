@@ -1,7 +1,7 @@
 {
   "name": "asb-connector-calendar",
   "displayName": "ART second brain: calendar",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Puts the meetings of a day from an .ics file or a calendar connector in the daily note, shows the free slots, and can create a focus block after consent. Skills: setup, day, focus.",
   "author": {
     "name": "Make Hay"

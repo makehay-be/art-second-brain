@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (2026-12-25)
+
+- A heading that only holds attendees or the link to a booking still counts as not processed.
+
 ## 0.2.1 (2026-12-25)
 
 - Works in GitHub Copilot: each skill says how to find its folders when the plugin variables are not filled in.

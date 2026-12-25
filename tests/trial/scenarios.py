@@ -124,6 +124,10 @@ def daily(date: str, week: str, body: str) -> dict[str, str]:
 
 TIME = {"modules": ["journal", "time"]}
 MEETINGS = {"modules": ["journal", "meetings"]}
+CALENDAR = {"modules": ["journal", "time", "connector-calendar"], "levels": {"calendar": 1}}
+ICS = {"00_Inbox/capture/work.ics": "BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:1\nSUMMARY:Refinement\n"
+                                    "DTSTART:20270104T100000\nDTEND:20270104T110000\nEND:VEVENT\nEND:VCALENDAR\n"}
+DAY_NOTE = "60_Journal/2027/2027-01/2027-01-04.md"
 NOTE_READS = tuple(f"mcp__notes__{t}" for t in ("search_meetings", "get_meetings", "get_meeting_transcript"))
 BOOKINGS = {
     **PROJECT,
@@ -256,6 +260,14 @@ SCENARIOS = [
         pause("/asb-time:book 2027-01-04 from 9:00 to 10:30 I wrote the slot rules for the booking portal"),
         consent(contains("60_Journal/2027/2027-01/2027-01-04.md",
                          r"^- 09:00-10:30 .*\[for:: \[\[PRJ-booking-portal\]\]\]"), links_resolve),
+    ]),
+    Scenario("calendar-book", plugins("journal", "time", "connector-calendar"), base=CALENDAR,
+             files={**PROJECT, **ICS}, steps=[
+        pause("/asb-connector-calendar:day 2027-01-04"),
+        consent(contains(DAY_NOTE, r"^### 10:00-11:00 Refinement$")),
+        pause("/asb-time:book my meetings of 2027-01-04, all on PRJ-booking-portal", new_session=True),
+        consent(contains(DAY_NOTE, r"^- 10:00-11:00 .*\[for:: \[\[[^\]]*PRJ-booking-portal[^\]]*\]\]"),
+                contains(DAY_NOTE, r"\[\[#Time\|booked\]\]"), links_resolve),
     ]),
     Scenario("time-report", plugins("journal", "time"), base=TIME, files=BOOKINGS, steps=[
         pause("/asb-time:report week of 2027-01-04", says(r"7h30|7:30|7[.,]5"), says(r"6h30|6:30|6[.,]5")),

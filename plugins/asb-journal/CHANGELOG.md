@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.15 (2026-12-25)
+
+- Shared code for reading bookings added; no change in behaviour.
+
 ## 0.1.14 (2026-12-25)
 
 - Works in GitHub Copilot: each skill says how to find its folders when the plugin variables are not filled in.

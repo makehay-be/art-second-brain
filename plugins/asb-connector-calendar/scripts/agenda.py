@@ -5,11 +5,12 @@
         The .ics files in the inbox capture folder, newest first, as JSON.
     agenda.py day [--date YYYY-MM-DD] (--ics FILE ... | --json FILE) [--vault DIR]
         The events of that day in local time, numbered, and the free slots.
+        With the time module, a booking with a start and end makes that time busy.
     agenda.py add [--date YYYY-MM-DD] (--ics FILE ... | --json FILE)
                   [--only 1,3] [--write] [--vault DIR]
         The headings those events get under `## Meetings` in the daily note
-        (journal on). Only --write changes the note. A heading that is already
-        there is left alone.
+        (journal on), with start and end. Only --write changes the note. A heading
+        that is already there, with or without an end, is left alone.
 
 --json takes the events a calendar connector returned, as a list of
 {"title", "start", "end", "attendees": [], "busy", "private", "cancelled"};
@@ -30,12 +31,15 @@ import zoneinfo
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import booking_lines as bl  # noqa: E402
 import journal as jn  # noqa: E402
 import kit_contract as kc  # noqa: E402
 
 MODULE = "connector-calendar"
 SETTINGS_NOTE = "Calendar-settings.md"
 MEETINGS_HEADING = "## Meetings"
+# `### HH:MM Title` or `### HH:MM-HH:MM Title`
+TIMED_RE = re.compile(r"^### +(\d{1,2}):(\d{2})(?:\s*[-\u2013]\s*\d{1,2}:\d{2})?\s+(.+?)\s*$")
 UTC = dt.timezone.utc
 WEEKDAYS = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")
 RULE_PARTS = {"FREQ", "INTERVAL", "COUNT", "UNTIL", "BYDAY", "BYMONTHDAY", "BYMONTH", "BYSETPOS", "WKST"}
@@ -426,10 +430,24 @@ def settings(vault: Path, cfg: kc.Config) -> dict:
     return out
 
 
-def free_slots(events: list[dict], day: dt.date, conf: dict) -> list[dict]:
+def booked_time(vault: Path, cfg: kc.Config, day: dt.date) -> tuple[list, int]:
+    """(bookings of that day with a start and end, how many only have a duration)."""
+    path = jn.note_path(vault, cfg, day, False)
+    if not path.is_file():
+        return [], 0
+    found = bl.parse_lines(day, bl.time_lines(path.read_text(encoding="utf-8")))[0]
+    timed = sorted((b for b in found if b.start is not None), key=lambda b: b.start)
+    return timed, len(found) - len(timed)
+
+
+def free_slots(events: list[dict], day: dt.date, conf: dict, booked: list = ()) -> list[dict]:
     at = lambda t: localise(dt.datetime.combine(day, t), conf["zone"])  # noqa: E731
     cursor, close = at(conf["start"]), at(conf["end"])
-    busy = sorted((e["start"], e["end"]) for e in events if e["busy"] and not e["all_day"])
+    midnight = dt.datetime.combine(day, dt.time())
+    busy = [(e["start"], e["end"]) for e in events if e["busy"] and not e["all_day"]]
+    busy += [tuple(localise(midnight + dt.timedelta(minutes=m), conf["zone"]) for m in (b.start, b.end))
+             for b in booked]
+    busy.sort()
     slots = []
     for start, end in [*busy, (close, close)]:
         upto = min(start, close)
@@ -458,13 +476,27 @@ def day_view(vault: Path, cfg: kc.Config, day: dt.date, ics: list[Path], js: Pat
                      "start": None if e["all_day"] else clock(e["start"], day),
                      "end": None if e["all_day"] else clock(e["end"], day),
                      "attendees": e["attendees"], "busy": e["busy"], "private": e["private"]})
-    view = {"date": day.isoformat(), "events": rows, "free": free_slots(events, day, conf),
+    booked, unplaced = booked_time(vault, cfg, day) if cfg.enabled("time") else ([], 0)
+    if unplaced:
+        problems.append(f"{unplaced} booking(s) without a start and end: not counted as busy")
+    view = {"date": day.isoformat(), "events": rows, "free": free_slots(events, day, conf, booked),
             "problems": conf["problems"] + problems}
+    if cfg.enabled("time"):
+        view["booked"] = [{"start": f"{b.start // 60:02d}:{b.start % 60:02d}",
+                           "end": f"{b.end // 60:02d}:{b.end % 60:02d}", "text": b.description} for b in booked]
     return view, rows
 
 
 def heading_of(row: dict) -> str:
-    return f"### {row['start']} {row['title']}"
+    end = f"-{row['end']}" if row["end"] > row["start"] else ""
+    return f"### {row['start']}{end} {row['title']}"
+
+
+def same_meeting(line: str, row: dict) -> bool:
+    """Start and title name a meeting; a heading is never renamed for another end."""
+    m = TIMED_RE.match(line.strip())
+    return bool(m) and (f"{int(m.group(1)):02d}:{m.group(2)}", m.group(3).casefold()) == (row["start"],
+                                                                                          row["title"].casefold())
 
 
 def add_headings(text: str, rows: list[dict]) -> tuple[str, list[str], list[str]]:
@@ -487,8 +519,8 @@ def add_headings(text: str, rows: list[dict]) -> tuple[str, list[str], list[str]
             elif line.startswith("### "):
                 subs.append(i)
         heading = heading_of(row)
-        if any(lines[i].strip().casefold() == heading.casefold() for i in subs):
-            kept.append(heading)
+        if there := next((lines[i].strip() for i in subs if same_meeting(lines[i], row)), None):
+            kept.append(there)
             continue
         block = [heading, ""]
         if row["attendees"]:

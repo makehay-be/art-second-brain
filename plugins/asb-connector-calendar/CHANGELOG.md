@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (2026-12-25)
+
+- Meeting headings hold start and end. A heading that is already there is never renamed.
+- With the time module, a booked hour is no longer shown as free.
+
 ## 0.1.3 (2026-12-25)
 
 - Works in GitHub Copilot: each skill says how to find its folders when the plugin variables are not filled in.

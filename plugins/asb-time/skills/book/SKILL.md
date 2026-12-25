@@ -18,7 +18,7 @@ On exit 2, stop and show the message. Use the folder, field and value names from
 ## Step 1: collect
 
 1. **Day**: from the user's words, default today. Name the date when it is not today, and do not question a date in the future.
-2. **Meetings**, only with `modules.meetings` true: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/bookings.py meetings --date YYYY-MM-DD --vault ${CLAUDE_PROJECT_DIR}` lists the meetings in the daily note.
+2. **Meetings**, only with `modules.meetings` or `modules.connector-calendar` true: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/bookings.py meetings --date YYYY-MM-DD --vault ${CLAUDE_PROJECT_DIR}` lists the meetings in the daily note.
    - `booked` is not empty: done, do not propose it.
    - `maybe_booked` is not empty: offer to add the link to that booking, and propose no second one.
    - Neither: propose a booking for it. `ambiguous` true: the link would go to the first heading with that text, so ask to change one of them first.
@@ -42,7 +42,7 @@ One line per booking:
 - `item` only when the user named a work item.
 - With the ledger module, each new line ends with `[ledger:: NUMBER]`: the account of its project or area, or the one the user names. None known: leave it out and name `/asb-ledger:assign` in one line. Never pick one yourself. On a correction of an existing line, leave its account as it is unless the user asks. With `modules.ledger` false, never write it.
 - `about` only for a meeting or for a note the user named: one link. For a meeting use the `link` of the script as it is, `[about:: [[#10 30 Title|meeting]]]`.
-- A meeting: `start` from the script, its `title` as description. **`end` is empty: ask for the end or the duration.** The start of the next meeting may be an option, never an assumption. No `start`: ask for that too.
+- A meeting: `start` and `end` from the script, its `title` as description. A given `end` is used as it is, unless the user names another; the heading stays as it is. **`end` is empty: ask for the end or the duration.** The start of the next meeting may be an option, never an assumption. No `start`: ask for that too.
 - Keep the user's words, short. **Never guess** a time, a duration or a target; ask.
 - Names that occur twice: use the path, `[[folder/Name|Name]]`.
 

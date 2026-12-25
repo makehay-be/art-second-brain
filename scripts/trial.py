@@ -100,6 +100,12 @@ def build_vault(scenario, vault: Path, plugins: Path) -> None:
             text = note.read_text(encoding="utf-8")
             head, sep, tail = text.partition('"levels"')
             note.write_text(head + sep + tail.replace('"meetings": 0', '"meetings": 1', 1), encoding="utf-8")
+        for name, level in base.get("levels", {}).items():
+            note = vault / "90_Meta" / "Kit-Config.md"
+            text = note.read_text(encoding="utf-8")
+            head, sep, tail = text.partition('"levels"')
+            note.write_text(head + sep + re.sub(rf'"{name}": \d', f'"{name}": {level}', tail, count=1),
+                            encoding="utf-8")
     today = dt.date.today().isoformat()
     for rel, content in scenario.files.items():
         target = vault / rel
