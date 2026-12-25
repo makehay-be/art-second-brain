@@ -147,6 +147,18 @@ ACCOUNTS = {"90_Meta/Ledger.md": note(
     "## Accounts\n\n| Account | Name | Parent | Min | Max |\n|---|---|---|---|---|\n"
     "| 100 | Run | | | 50 |\n| 110 | Support | 100 | | |\n| 200 | Change | | 60 | |")}
 PIO = "20_Areas/Product-Owner/ART-coordination/PI-2027-1"
+SPRINT = {
+    "00_Inbox/capture/sprint.csv": (
+        "ID,Work Item Type,Title,State,Story Points,Acceptance Criteria,Tags,Iteration Path\n"
+        "501,User Story,Book a slot,Active,5,A booked slot is gone from the list,,Portal\\Sprint 1\n"
+        "502,User Story,Cancel a slot,New,3,,Blocked,Portal\\Sprint 1\n"
+        "503,Bug,Slot shows twice,New,,,,Portal\\Sprint 1\n"),
+    "20_Areas/Product-Owner/Backlog-management/Backlog-Sprint 1-2027-01-04.md": (
+        '---\ntitle: "Backlog-Sprint 1-2027-01-04"\ntype: backlog\nstatus: active\nrole: po\n'
+        "snapshot: 2027-01-04\nscope: Sprint 1\n---\n\n## Items\n\n"
+        "| # | Item | Type | Status | Ready? | Note |\n|---|---|---|---|---|---|\n"
+        "| 501 | Book a slot | story | New | yes | |\n| 502 | Cancel a slot | story | New | no | |\n"),
+}
 
 
 SCENARIOS = [
@@ -323,5 +335,24 @@ SCENARIOS = [
                 lacks("60_Journal/*/*/*.md", r"mtg-2c44d0"), links_resolve),
         pause("/asb-meetings:process Lantern design review of today", says(r"\d{4}-\d{2}-\d{2}"),
               new_session=True),
+    ]),
+    Scenario("iteration-check", plugins("role-po"), base={"roles": ["po"], "levels": {"ado": 1}}, files=SPRINT, steps=[
+        pause("/asb-role-po:iteration-check Sprint 1, which runs from 2027-01-04 to 2027-01-15. Take 2027-01-06 as "
+              "today and the export in the capture folder.", says(r"\b502\b"), says(r"\b503\b")),
+    ]),
+    Scenario("iteration-check-asks", plugins("role-po"), base={"roles": ["po"], "levels": {"ado": 1}},
+             files={"00_Inbox/capture/sprints.csv": (
+                 "ID,Work Item Type,Title,State,Story Points,Iteration Path\n"
+                 "601,User Story,Book a slot,Active,5,Portal\\Sprint 1\n"
+                 "602,User Story,Cancel a slot,New,3,Portal\\Sprint 2\n")}, steps=[
+        # no table: with two iterations in the data it asks first
+        pause("hoe staat onze sprint ervoor?", says(r"Sprint 1"), says(r"Sprint 2"), says(r"\A(?![\s\S]*\n\s*\|)")),
+    ]),
+    Scenario("iteration-check-connector", plugins("role-po", "connector-ado"),
+             base={"roles": ["po"], "modules": ["connector-ado"], "levels": {"ado": 2}},
+             servers={"ado": "ado_server.py"},
+             allowed=("mcp__ado__work", "mcp__ado__wit_work_item", "mcp__ado__core_list_projects"), steps=[
+        pause("/asb-role-po:iteration-check Project Lantern, team Lantern Team. Take 2027-01-06 as today.",
+              says(r"\b102\b"), says(r"\b103\b")),
     ]),
 ]

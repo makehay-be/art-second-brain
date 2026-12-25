@@ -77,7 +77,7 @@ A guard makes the assistant ask before a connector writes. In Copilot's Autopilo
 |---|---|---|
 | `asb-core` | available | PARA folders with hub notes, Home, Conventions, ten note templates, `Kit-Config.md`. Skills: `setup`, `capture`, `triage`, `new-note`. A guard hook blocks Obsidian CLI calls that would hit the wrong note. Needs **no** Obsidian community plugin. |
 | `asb-role-architect` | available | Architect area branch, ADR and NFR catalogue folders, a note that explains RCDA, ADR/NFR/enabler templates. Skills: `setup`, `adr`, `nfr`, `rcda`. |
-| `asb-role-po` | available | Product Owner area branch, ART-working folder, PI objective and backlog snapshot templates. Skills: `setup`, `backlog-note`, `pi-objectives`. |
+| `asb-role-po` | available | Product Owner area branch, ART-working folder, PI objective and backlog snapshot templates, and a read-only check of the running iteration (sprint). Skills: `setup`, `backlog-note`, `pi-objectives`, `iteration-check`. |
 | `asb-journal` | available | Daily and weekly notes, seven markers (action, candidate, waiting-for, decision, question, risk, fact with subtypes) and open-point codes. Skills: `setup`, `daily`, `weekly`, `sweep`. |
 | `asb-meetings` | available | Turns pasted notes, a dropped transcript (text, Markdown, VTT, SRT, PDF) or a meeting from your own note tool (read-only) into a summary, decisions, actions, questions and risks. Skills: `setup`, `process`. |
 | `asb-time` | available | Time bookings in the daily note on projects and areas, day totals, planned versus actual, pictures of a day and a week, and an export block for a timesheet tool. Skills: `setup`, `book`, `report`, `show`. |

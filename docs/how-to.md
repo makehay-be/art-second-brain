@@ -210,6 +210,7 @@ With the ledger, `assign` gives a project or area an account number, and the tim
 |---|---|---|---|
 | Product Owner | `/asb-role-po:backlog-note` | `/backlog-note` | A dated snapshot of a pasted or exported backlog, with readiness gaps and changes. |
 | Product Owner | `/asb-role-po:pi-objectives` | `/pi-objectives` | PI objectives phrased as outcomes (`draft`, `review`, `close`). It never invents business value. |
+| Product Owner | `/asb-role-po:iteration-check` | `/iteration-check` | How the running iteration (sprint) stands: days left, size per state, what lacks size or acceptance criteria, what is blocked, and what changed since the last snapshot. Reads only. |
 | System Architect | `/asb-role-architect:adr` | `/adr` | An architecture decision record with options, including doing nothing. |
 | System Architect | `/asb-role-architect:nfr` | `/nfr` | A measurable non-functional requirement. It asks you for the target. |
 | System Architect | `/asb-role-architect:rcda` | `/rcda` | A question put in terms of risk and cost, to help decide. |

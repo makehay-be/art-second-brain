@@ -24,8 +24,8 @@
     {
       "name": "asb-role-po",
       "source": "./plugins/asb-role-po",
-      "description": "Product Owner role: responsibility areas, PI objective and backlog templates. Skills: setup, backlog-note, pi-objectives.",
-      "version": "0.2.6",
+      "description": "Product Owner role: responsibility areas, PI objective and backlog templates. Skills: setup, backlog-note, pi-objectives, iteration-check.",
+      "version": "0.3.0",
       "category": "productivity",
       "tags": ["obsidian", "safe", "product-owner", "backlog"]
     },
