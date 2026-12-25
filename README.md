@@ -14,7 +14,8 @@ claude plugin install asb-role-po@art-second-brain --scope local
 claude plugin install asb-journal@art-second-brain --scope local          # optional
 claude plugin install asb-meetings@art-second-brain --scope local         # optional
 claude plugin install asb-time@art-second-brain --scope local             # optional, needs asb-journal
-claude plugin install asb-connector-ado@art-second-brain --scope local    # optional
+claude plugin install asb-connector-calendar@art-second-brain --scope local   # optional
+claude plugin install asb-connector-ado@art-second-brain --scope local        # optional
 ```
 
 Then, in a Claude Code session in your vault folder:
@@ -26,6 +27,7 @@ Then, in a Claude Code session in your vault folder:
 /asb-journal:setup            # if you want daily and weekly notes
 /asb-meetings:setup           # if you want to process meeting notes
 /asb-time:setup               # if you want to book time, after the journal
+/asb-connector-calendar:setup # if you want your meetings from the calendar
 /asb-connector-ado:setup      # if your backlog lives in Azure DevOps
 ```
 
@@ -43,8 +45,9 @@ Then, in a Claude Code session in your vault folder:
 | `asb-time` | available | Time bookings in the daily note on projects and areas, day totals, planned versus actual, pictures of a day and a week, and an export block for a timesheet tool. Skills: `setup`, `book`, `report`, `show`. |
 | `asb-pi-cadence` | available | The calendar of Program Increments and iterations: one note per PI, where the train is today, and time reports per PI or iteration. Skills: `setup`, `new-pi`, `status`. |
 | `asb-ledger` | available | A tree of numbered accounts over the projects and areas, an account per booking, and guardrails in the time report. Skills: `setup`, `assign`, `overview`. |
+| `asb-connector-calendar` | available | The meetings of a day from an `.ics` file or a calendar connector into the daily note, free slots, and focus blocks after consent. Skills: `setup`, `day`, `focus`. |
 | `asb-connector-ado` | available | Backlog items, iterations and capacity from Azure DevOps: pasted, exported as CSV, or read through your own connector. Creates a work item or adds a comment after your yes, and a hook makes Claude Code ask before any write tool of the server. Not yet tried against the real service. Skills: `setup`, `fetch`, `post`. |
-| other `connector-*`, `server` | planned | See [docs/modules.md](docs/modules.md). |
+| `connector-confluence`, `server` | planned | See [docs/modules.md](docs/modules.md). |
 
 With both roles, a **Shared** area appears for work that serves both, and for the tension between them.
 
@@ -56,7 +59,7 @@ Every module depends on `asb-core` and nothing else, except `asb-time`, which al
 
 <!-- archimate-kit: module-graph -->
 ![ART second brain: module graph](docs/img/module-graph.svg)
-<!-- layout: 1137x656 · 4/10 straight lines · 0 crossings · 0 lines through boxes · 0 overlapping box pairs · 0 route overrides · nesting: 12 standard, 0 tolerated, 0 deviation, 0 open -->
+<!-- layout: 913x667 · 3/11 straight lines · 0 crossings · 0 lines through boxes · 0 overlapping box pairs · 0 route overrides · nesting: 12 standard, 0 tolerated, 0 deviation, 0 open -->
 
 > Notation: ArchiMate 3.2. Icon legend: [ArchiMate 3.2 Reference Cards (The Open Group, free PDF)](https://www.opengroup.org/sites/default/files/docs/downloads/n221p.pdf). Green = off-the-shelf software; blue = what this repository builds.
 <!-- /archimate-kit: module-graph -->

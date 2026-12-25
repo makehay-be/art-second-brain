@@ -1,8 +1,16 @@
 # Changelog
 
-## 0.2.2 (2026-12-25)
+## 0.2.4 (2026-12-25)
 
 - `backlog-note` reads a CSV export with a script, and at level 2 or higher through your connector.
+
+## 0.2.3 (2026-12-25)
+
+- Updated shared files (calendar connector).
+
+## 0.2.2 (2026-12-25)
+
+- Updated shared scripts: switching a module or role on also sets `updated` in Kit-Config.
 
 ## 0.2.1 (2026-12-25)
 

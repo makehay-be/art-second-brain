@@ -1,7 +1,7 @@
 {
   "name": "asb-role-po",
   "displayName": "ART second brain: Product Owner",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "description": "Product Owner role for the ART second brain: responsibility areas, PI objective and backlog snapshot templates, and skills to turn pasted backlog items and objectives into notes. Works without any connector.",
   "author": {
     "name": "Make Hay"
