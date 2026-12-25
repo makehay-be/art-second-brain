@@ -32,6 +32,6 @@ Exit 2 with "not found": the minimal vault is missing. Tell the user to run `/as
    - `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py apply --vault ${CLAUDE_PROJECT_DIR} --assets ${CLAUDE_PLUGIN_ROOT}/assets/vault`
    - a working day other than the default: `Edit` the table in `Calendar-settings.md`.
 5. **Test a read** at level 2 or 3: ask the calendar tool for today's events and say how many there are.
-6. With a calendar tool whose server name does not contain "calendar", say that Claude Code is not made to ask before a write by that tool; only the rule of the skill protects.
+6. With a calendar tool whose server name does not contain "calendar", say that no guard makes the assistant ask before a write by that tool; only the rule of the skill protects.
 
 Wrap up. Next step: `/asb-connector-calendar:day`. At level 1, `agenda.py files` tells whether an `.ics` file is already there; ask for one only when it is not.

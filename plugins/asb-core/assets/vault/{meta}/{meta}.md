@@ -13,5 +13,5 @@
 
 > [!abstract] How this vault works
 > - [[Conventions]]: the rules every note follows.
-> - [[Kit-Config]]: the configuration the Claude plugins read.
+> - [[Kit-Config]]: the configuration the plugins read.
 > - `Templates/`: note templates. Point Obsidian's core **Templates** plugin at this folder (Settings → Templates → Template folder location).

@@ -33,7 +33,7 @@ The backlog-note and pi-objectives skills SHALL stop when the product owner role
 - **THEN** the skill stops and names the role setup skill
 
 ### Requirement: Backlog snapshot
-The backlog-note skill SHALL turn pasted or exported backlog items into a dated snapshot note with id, title, type, status, size and readiness per item, observations and actions. It SHALL NOT write to the backlog tool.
+The backlog-note skill SHALL turn pasted items, a CSV export or items read through a connector into a dated snapshot note with id, title, type, status, size and readiness per item, observations and actions. It SHALL NOT write to the backlog tool.
 
 #### Scenario: Spreadsheet file
 - **WHEN** the export is a spreadsheet file

@@ -1,7 +1,7 @@
 {
   "name": "asb-connector-confluence",
   "displayName": "ART second brain: Confluence connector",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "A Confluence page as input for a note, pasted, exported or read through your own connector, and guarded publishing of a note as a page, with preview and revert. Skills: setup, fetch, publish.",
   "author": {
     "name": "Make Hay"

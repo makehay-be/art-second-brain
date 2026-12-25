@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-25)
+
+- `setup` and `post` describe the guard for Claude Code and GitHub Copilot alike.
+
 ## 0.1.1 (2026-12-25)
 
 - Works in GitHub Copilot: each skill says how to find its folders when the plugin variables are not filled in.

@@ -38,7 +38,7 @@ Show, in the message itself: new page or update (with address), space and parent
 
 For an update, first keep the current text: read the page as Markdown and pass it unchanged on stdin, with a quoted heredoc, to `publish.py save --page <id> --version <n>`. Saving failed: do not update.
 
-Then create or update with the server's tool (`createConfluenceContent` / `updateConfluenceContent`, `createConfluencePage` / `updateConfluencePage`, or `confluence_create_page` / `confluence_update_page`), as Markdown. Claude Code asks once more before the tool runs. When the call fails or the answer is unclear, do not repeat it: search by title or read the page and report what you find.
+Then create or update with the server's tool (`createConfluenceContent` / `updateConfluenceContent`, `createConfluencePage` / `updateConfluencePage`, or `confluence_create_page` / `confluence_update_page`), as Markdown. The guard of this plugin asks once more before the tool runs; where GitHub Copilot would answer that question by itself, it refuses the write. When the call fails or the answer is unclear, do not repeat it: search by title or read the page and report what you find.
 
 ## Step 4: register and log
 
