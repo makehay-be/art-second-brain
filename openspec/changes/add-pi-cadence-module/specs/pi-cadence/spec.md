@@ -32,6 +32,10 @@ The new-pi skill SHALL write one hub note for a PI with a table of its iteration
 - **WHEN** a note of that PI already exists without iterations
 - **THEN** the skill adds the table to that note and leaves the rest of it unchanged
 
+#### Scenario: Found from the PI area note
+- **WHEN** a PI gets its calendar
+- **THEN** the PI area note links to it, and to any other PI with a calendar that it does not link yet, without a community plugin
+
 #### Scenario: Calendar that already exists
 - **WHEN** the PI already has a table of iterations
 - **THEN** the skill shows it and writes nothing

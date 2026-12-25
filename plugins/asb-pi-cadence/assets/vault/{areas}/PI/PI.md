@@ -14,11 +14,4 @@
 
 > [!abstract] Responsibility
 > The calendar of the train: one folder per Program Increment (PI), with a note that holds its iterations.
-<!--if:dataview-->
-
-```dataview
-LIST
-WHERE contains(file.folder, this.file.folder) AND file.name = regexreplace(file.folder, ".*/", "") AND file.name != this.file.name
-SORT file.name ASC
-```
-<!--endif:dataview-->
+## Program Increments
