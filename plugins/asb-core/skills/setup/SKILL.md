@@ -7,6 +7,7 @@ argument-hint: "[empty folder or existing vault, default: the session folder]"
 # Setup: the minimal vault
 
 Vault root: `${CLAUDE_PROJECT_DIR}` unless the user names another folder.
+Paths: a tool that fills in the two variables below shows real folders. If they still read as `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` in braces, put the folder two levels above this skill's base directory for the first and the session folder for the second, here and in every file this skill reads.
 Scripts: `${CLAUDE_PLUGIN_ROOT}/scripts/`. Assets: `${CLAUDE_PLUGIN_ROOT}/assets/vault/`.
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/workflow.md` first. This skill is the one exception to its Stage 0: the configuration may not exist yet, because this skill creates it.
@@ -44,10 +45,10 @@ Ask in **one** question round:
 
 ## Step 4: point to the next steps
 
-- For each chosen role: the role plugin's setup skill, `/asb-role-architect:setup` or `/asb-role-po:setup`. If that plugin is not installed, give the install command: `claude plugin install asb-role-architect@art-second-brain` (or `asb-role-po`).
+- For each chosen role: the role plugin's setup skill, `/asb-role-architect:setup` or `/asb-role-po:setup`. If that plugin is not installed, give the install command: `claude plugin install asb-role-architect@art-second-brain` (or `asb-role-po`); in Copilot CLI, `copilot plugin install` with the same name.
 - Obsidian: open the folder as a vault, then Settings → Templates → set the template folder to `<meta>/Templates`.
 - Folder Notes: **always** name this community plugin in the wrap-up as optional, also on a re-run with nothing to create. The hub notes already carry their folder's name, so with it a click on a folder opens its note. Never install it; when `.obsidian/community-plugins.json` lists `folder-notes`, say it is already there.
-- Journal (daily and weekly notes), optional: `/asb-journal:setup`. If that plugin is not installed: `claude plugin install asb-journal@art-second-brain`.
+- Journal (daily and weekly notes), optional: `/asb-journal:setup`. If that plugin is not installed: `claude plugin install asb-journal@art-second-brain` (Copilot CLI: `copilot plugin install`, same name).
 - Other optional modules (meetings, ledger, time tracking, connectors, always-on server) are announced in the README of the marketplace. They stay off until you enable them; the minimal vault never needs them.
 
 Wrap up as in the workflow reference.

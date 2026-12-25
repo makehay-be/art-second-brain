@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """guard_ado_writes — PreToolUse hook on the tools of an Azure DevOps MCP server.
 
-Makes Claude Code ask before a tool that writes, also outside the skills of
+Makes the assistant ask before a tool that writes, also outside the skills of
 this plugin. The server name is the user's choice, so tools are recognised by
 their own names. A tool that is not known to only read counts as a write.
-It never blocks: the user decides.
+It blocks only where nobody would be asked; otherwise the user decides.
 """
 
 import json
 import re
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import tool_names  # noqa: E402
+import unattended  # noqa: E402
 
 # Tools that only read and have no read verb in their name.
 READ_TOOLS = {
@@ -20,6 +25,7 @@ READ_TOOLS = {
     "repo_file", "testplan", "testplan_test_run", "test_results", "advsec_alerts",
     "enterprise_live_migration",
 }
+AREA = re.compile(r"^(wit|work|wiki|repo|pipelines|testplan|test|advsec|enterprise_live_migration)(_|$)")
 READ_VERB = re.compile(r"(^|_)(get|list|show|search)(_|$)")
 
 
@@ -30,19 +36,27 @@ def reads_only(tool: str) -> bool:
 
 
 def main() -> None:
+    data = {}
     try:
         data = json.load(sys.stdin)
-        tool = str(data.get("tool_name") or "").split("__")[-1]
+        name = str(data.get("tool_name") or "")
         action = (data.get("tool_input") or {}).get("action")
     except Exception:
-        tool, action = "", None
+        name, action = "", None
+    tool = name.split("__")[-1]
+    if name and not name.startswith("mcp__"):
+        # not every surface keeps to the matcher: judge only a tool of this server's areas
+        tool = next((t for t in tool_names.candidates(name) if AREA.match(t)), "")
+        if not tool:
+            return
     if tool and reads_only(tool):
         return
     what = " ".join(p for p in (tool or "an unreadable call", str(action or "")) if p)
+    refused = unattended.refusal(data) if isinstance(data, dict) else ""
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
-        "permissionDecision": "ask",
-        "permissionDecisionReason": f"This writes to the backlog tool: {what}. It needs your approval; without it nothing is written.",
+        "permissionDecision": "deny" if refused else "ask",
+        "permissionDecisionReason": refused or f"This writes to the backlog tool: {what}. It needs your approval; without it nothing is written.",
     }}))
 
 

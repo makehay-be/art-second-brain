@@ -7,6 +7,7 @@ argument-hint: "[pasted notes, path to a file or meeting title] [YYYY-MM-DD]"
 # Process a meeting
 
 Vault root: `${CLAUDE_PROJECT_DIR}`.
+Paths: a tool that fills in the two variables below shows real folders. If they still read as `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` in braces, put the folder two levels above this skill's base directory for the first and the session folder for the second, here and in every file this skill reads.
 
 ## Stage 0
 
