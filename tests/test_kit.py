@@ -847,6 +847,105 @@ class PiCadenceTests(unittest.TestCase):
         self.assertIn("without --week", run("report", "--pi", "--week").stderr)
 
 
+LEDGER = PLUGINS / "asb-ledger"
+import ledger as lg  # noqa: E402
+
+
+class LedgerTests(unittest.TestCase):
+    MONDAY = dt.date(2027, 3, 15)
+    TREE = "| 100 | Run |  |  | 50% |\n| 110 | Support | 100 |  |  |\n| 200 | Change |  | 60 |  |\n"
+
+    def setUp(self):
+        self.vault = build_vault([])
+        add_journal(self.vault)
+        note = kc.find_config(self.vault)
+        raw = kc.extract_block(note.read_text(encoding="utf-8"))
+        for module in ("time", "ledger"):
+            kc.add_to_raw(raw, module=module)
+        kc.write_raw(note, raw)
+        self.cfg = kc.load(self.vault)
+        for assets in (TIME / "assets" / "vault", LEDGER / "assets" / "vault"):
+            sc.apply(self.vault, sc.collect(self.cfg, assets, []))
+        self.tree(self.TREE)
+        for name in ("PRJ-bus/PRJ-bus", "PRJ-bus/research/research", "PRJ-new/PRJ-new"):
+            path = self.vault / "10_Projects" / f"{name}.md"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("---\ntype: project\nupdated: 2026-01-01\n---\n\n# x\n\nledger: 999\n", encoding="utf-8")
+
+    def tree(self, rows: str) -> None:
+        note = self.vault / "90_Meta" / "Ledger.md"
+        head = "|---|---|---|---|---|\n"
+        text = note.read_text(encoding="utf-8")
+        before, _, after = text.partition(head)
+        note.write_text(before + head + rows + "\n- **Parent**" + after.partition("- **Parent**")[2], encoding="utf-8")
+
+    def day(self, *lines: str) -> None:
+        path = self.vault / jn.new_note(self.vault, self.cfg, self.MONDAY, False)["path"]
+        path.write_text(path.read_text(encoding="utf-8") + "\n## Time\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
+
+    def test_scaffold(self):
+        self.assertIsNone(LEFTOVER.search(all_text(self.vault)))
+        conv = build_vault([], {"modules": {"ledger": True}}) / "90_Meta" / "Conventions.md"
+        self.assertIn("[[Ledger]]", conv.read_text(encoding="utf-8"))
+        fresh = build_vault([], {"modules": {"ledger": True}})
+        cfg = kc.load(fresh)
+        sc.apply(fresh, sc.collect(cfg, LEDGER / "assets" / "vault", []))
+        self.assertEqual(lg.read_tree(fresh, cfg), ({}, []))
+
+    def test_tree_errors(self):
+        for rows, reason in (("| 1 | a |  |  |  |\n| 1 | b |  |  |  |\n", "listed twice"),
+                             ("| 1 | a | 9 |  |  |\n", "does not exist"),
+                             ("| 1 | a | 2 |  |  |\n| 2 | b | 1 |  |  |\n", "circle"),
+                             ("| 1 | a |  | half |  |\n", "not a percentage"),
+                             ("| 1 | a |  | 60 | 40 |\n", "above the largest"),
+                             ("| 1 2 | a |  |  |  |\n", "not an account number")):
+            with self.subTest(reason=reason):
+                self.tree(rows)
+                self.assertIn(reason, " ".join(lg.read_tree(self.vault, self.cfg)[1]))
+
+    def test_assign_and_inherit(self):
+        bus = Path("10_Projects/PRJ-bus/PRJ-bus.md")
+        out = lg.assign(self.vault, self.cfg, "PRJ-bus", "110", False)
+        self.assertEqual((out["before"], out["written"]), ("", False))
+        self.assertEqual(lg.own_account(self.vault, self.cfg, bus), "")
+        lg.assign(self.vault, self.cfg, "PRJ-bus", "110", True)
+        text = (self.vault / bus).read_text(encoding="utf-8")
+        self.assertIn(f"updated: {dt.date.today().isoformat()}\nledger: \"110\"\n---\n\n# x\n\nledger: 999\n", text)
+        self.assertEqual(lg.account_of(self.vault, self.cfg, Path("10_Projects/PRJ-bus/research/research.md")), "110")
+        lg.assign(self.vault, self.cfg, "PRJ-bus", "200", True)
+        self.assertEqual((self.vault / bus).read_text(encoding="utf-8").count("\nledger: \""), 1)
+        with self.assertRaisesRegex(kc.ContractError, "not in the tree"):
+            lg.assign(self.vault, self.cfg, "PRJ-new", "999", True)
+        view = lg.overview(self.vault, self.cfg)
+        self.assertIn("10_Projects/PRJ-new/PRJ-new.md", view["unlinked"])
+        self.assertEqual(len(view["accounts"][2]["notes"]), 2)
+
+    def test_report_and_export(self):
+        lg.assign(self.vault, self.cfg, "PRJ-bus", "110", True)
+        self.day("- 3h a [for:: [[PRJ-bus]]]", "- 1h b [for:: [[PRJ-bus]]] [ledger:: 200]",
+                 "- 1h c [for:: [[PRJ-new]]]", "- 1h d [for:: [[PRJ-new]]] [ledger:: 777]",
+                 "- 2h off [for:: [[Leave]]]")
+        r = bk.report(self.vault, self.cfg, self.MONDAY, self.MONDAY)
+        self.assertEqual([(a["account"], a["minutes"], a["actual"], a["guardrail"]) for a in r["accounts"]],
+                         [("100", 180, 50.0, "within"), ("110", 180, 50.0, None), ("200", 60, 16.7, "below")])
+        self.assertEqual(r["no_account"], [{"target": "PRJ-new", "minutes": 60}])
+        self.assertEqual([u["account"] for u in r["problems"]["unknown_accounts"]], ["777"])
+        lines = bk.export(self.vault, self.cfg, self.MONDAY, self.MONDAY)[0].splitlines()
+        self.assertTrue(lines[0].endswith(";description;account"))
+        self.assertEqual([ln.rsplit(";", 1)[1] for ln in lines[1:]], ["110", "200", "", "777", ""])
+
+    def test_module_off(self):
+        self.day("- 1h a [for:: [[PRJ-bus]]]")
+        note = kc.find_config(self.vault)
+        raw = kc.extract_block(note.read_text(encoding="utf-8"))
+        raw["modules"]["ledger"] = False
+        kc.write_raw(note, raw)
+        cfg = kc.load(self.vault)
+        self.assertNotIn("accounts", bk.report(self.vault, cfg, self.MONDAY, self.MONDAY))
+        self.assertTrue(bk.export(self.vault, cfg, self.MONDAY, self.MONDAY)[0].startswith(
+            "date;start;end;hours;target;item;description\n"))
+
+
 class GuardTests(unittest.TestCase):
     HOOK = PLUGINS / "asb-core" / "hooks" / "guard_obsidian_cli.py"
 
