@@ -116,6 +116,19 @@ class RegisterTests(unittest.TestCase):
         self.assertEqual((row["page"], row["version"], row["title"]), ("77", "2", "A | B"))
         self.assertEqual([Path(f).name for f in row["saved"]], ["77-v2.txt", "77-v10.txt"])
 
+    def test_note_by_title(self):
+        (self.vault / "a").mkdir()
+        (self.vault / "a" / "Trial decision.md").write_text("x", encoding="utf-8")
+        self.assertEqual(publish.note_path(self.vault, "Trial decision").name, "Trial decision.md")
+        (self.vault / "Trial decision.md").write_text("x", encoding="utf-8")
+        (self.vault / "b").mkdir()
+        (self.vault / "b" / "Design.md").write_text("x", encoding="utf-8")
+        self.assertEqual(publish.note_path(self.vault, "Design").parent, self.vault.resolve())
+        (self.vault / "a" / "Twice.md").write_text("x", encoding="utf-8")
+        (self.vault / "b" / "Twice.md").write_text("x", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "several notes"):
+            publish.note_path(self.vault, "Twice")
+
     def test_outside_the_vault(self):
         for note in ("../x.md", "/etc/hostname", "missing.md"):
             with self.subTest(note=note), self.assertRaises(ValueError):
@@ -152,9 +165,11 @@ class HookTests(unittest.TestCase):
         publish.record(vault, {"page": "77", "version": 1, "title": "T", "space": "S",
                                "note": "Design.md"}, "2027-01-05")
         other = self.decide("updateConfluenceContent", {"contentId": "5"}, vault)
+        self.assertEqual(other["permissionDecision"], "deny")
+        self.assertEqual(self.decide("executeWrite", {"id": "5"}, vault)["permissionDecision"], "ask")
         own = self.decide("updateConfluencePage", {"pageId": "77"}, vault)
         self.assertIn("not published", other["permissionDecisionReason"])
-        self.assertNotIn("not published", own["permissionDecisionReason"])
+        self.assertEqual(own["permissionDecision"], "ask")
 
     def test_matcher(self):
         hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))

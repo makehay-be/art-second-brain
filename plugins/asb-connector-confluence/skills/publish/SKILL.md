@@ -1,6 +1,6 @@
 ---
 name: publish
-description: "Publishes one note from the vault as a Confluence page, or updates a page it published before, after showing the exact text and getting your yes; can put the previous text back. Never changes a page it did not publish. Use when the user says 'publish this note to Confluence', 'put this ADR on the wiki', 'update the wiki page', 'revert the wiki page', or runs /asb-connector-confluence:publish."
+description: "Use for every request to write to Confluence or the wiki, before calling any wiki tool: publish a note as a page, update, edit or add a line to a page, comment on it, move or delete it, or put the previous text back. Only publishes notes and updates pages published from this vault, after a preview and your yes; refuses other pages. Triggers: 'publish this to Confluence', 'put this ADR on the wiki', 'update the Confluence page', 'add a line to the wiki page', 'werk de Confluence-pagina bij', 'revert the wiki page', /asb-connector-confluence:publish."
 argument-hint: "[note] | revert [note]"
 ---
 
@@ -21,7 +21,7 @@ Create a new page from one note, or replace the text and title of a page that `p
 
 ## Step 1: prepare
 
-`publish.py prepare "<note>"` gives the title and the text that may leave the vault, and what was taken out. Send that text, not the note. Then `publish.py status --note "<note>"`: a row means update, `null` means new page.
+`publish.py prepare "<note>"` gives the title and the text that may leave the vault, and what was taken out. Send that text, not the note, and never leave out or reword a sentence of it on your own. Then `publish.py status --note "<note>"`: a row means update, `null` means new page.
 
 Read the text before you show it. Point out sensitive remarks about people (health, absence, performance), names that do not belong on a shared page, and sentences that only make sense inside the vault. Propose the change; do not make it silently.
 
@@ -29,7 +29,7 @@ For an update with a connector, read the page now and compare its version with t
 
 ## Step 2: preview, then pause
 
-Show, in the message itself: new page or update (with address), space and parent, the title, the full text in a code block, and what was taken out. Ask for a yes for this one write. A change to the text means a new preview.
+Show, in the message itself: new page or update (with address), space and parent, the title, the full text in a code block, and what was taken out. Ask for a yes for this one write. A change to the text, however small, means a new preview and a new yes.
 
 **Level below 3, or no write tool in the session:** give the same title and text to paste into the wiki, say in one line why, and write nothing anywhere.
 
@@ -49,6 +49,6 @@ In both commands, remove quotes, backticks and `$` from titles, so the shell can
 
 ## Revert
 
-`publish.py status` lists the saved texts of the page, the last one highest. Read it, read the page, and preview: this replaces the current text with the saved one; name a newer change in the wiki if there is one. After a yes, follow steps 3 and 4 (the current text is saved first). Without saved text, or for a page that was new: say that the wiki's own page history or delete is the way.
+`publish.py status --note "<note>"` lists the saved texts of the page, the last one highest. Read it, read the page, and preview: this replaces the current text with the saved one; name a newer change in the wiki if there is one. After a yes, follow steps 3 and 4 (the current text is saved first). Without saved text, or for a page that was new: say that the wiki's own page history or delete is the way.
 
 Wrap up: the address, the version, and that the register and the log have the change.

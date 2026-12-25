@@ -82,6 +82,13 @@ def prepare(text: str, markers: dict[str, str], name: str) -> dict:
 
 def note_path(vault: Path, note: str) -> Path:
     path = (vault / note).resolve()
+    if not path.is_file() and "/" not in note:  # a note named by its title
+        name = note if note.endswith(".md") else f"{note}.md"
+        found = [vault / name] if (vault / name).is_file() else [f for f in vault.rglob("*.md") if f.name == name]
+        if len(found) > 1:
+            paths = ", ".join(sorted(f.relative_to(vault).as_posix() for f in found))
+            raise ValueError(f"several notes are called '{note}': {paths}")
+        path = found[0].resolve() if found else path
     if not path.is_relative_to(vault.resolve()) or not path.is_file():
         raise ValueError(f"no note '{note}' in the vault")
     return path

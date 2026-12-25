@@ -31,6 +31,6 @@ Exit 2 with "not found": the minimal vault is missing. Tell the user to run `/as
    - set `levels.confluence` in `Kit-Config.md` to the chosen level, and run `kit_contract.py check` to validate;
    - `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py apply --vault ${CLAUDE_PROJECT_DIR} --assets ${CLAUDE_PLUGIN_ROOT}/assets/vault`
    - `Edit` the table in `<meta>/Wiki-connection.md` with what the user gave. Leave unknown cells empty.
-6. **Tell the user** what is protected: Claude Code asks before a write tool of the server runs, also outside these skills, when the tool has "Confluence" in its name or is the server's general write tool. A server with other tool names is not covered. Giving the connector read-only rights at level 2 is the stronger protection.
+6. **Tell the user** what is protected: Claude Code asks before a write tool of the server runs, also outside these skills, when the tool has "Confluence" in its name or is the server's general write tool, and refuses a Confluence tool aimed at a page that was not published from this vault. A server with other tool names is not covered. Giving the connector read-only rights at level 2 is the stronger protection.
 
 Wrap up. Next step: `/asb-connector-confluence:fetch`.

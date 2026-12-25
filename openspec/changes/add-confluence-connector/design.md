@@ -28,8 +28,11 @@ changed by the skills, and the export route works without any account.
   plain text. The preview names what was taken out.
 - **Exports are read by a script** (standard library): HTML, and the Word export, which is a web
   archive. A PDF is read by Claude itself.
-- **The hook asks, it does not block**, and covers every write tool of the server, also those the
-  skills never use. It says so when the target is not a registered page.
+- **The hook asks before every write tool**, also those the skills never use, **and refuses** a
+  Confluence tool aimed at a page that is not in the register. The trial run showed that a request
+  in plain words can skip the skill, and a plain yes then overwrote a page without a saved copy.
+  Rejected: only asking. The general write tools are asked about, not refused, because they also
+  serve other products.
 - **Revert** writes back the saved text, as a normal guarded update. A new page is removed by the
   user in the wiki.
 

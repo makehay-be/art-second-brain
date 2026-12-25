@@ -79,6 +79,10 @@ Before an update the text of the page SHALL be saved in the vault, and the user 
 ### Requirement: Claude Code asks before a write tool
 With the plugin installed, Claude Code SHALL ask the user before any known write tool of the wiki server runs, also outside the skills.
 
+#### Scenario: Write to another page without the skill
+- **WHEN** a Confluence tool is about to change a page that the plugin did not publish
+- **THEN** the call is refused with the reason
+
 #### Scenario: Read tool
 - **WHEN** a read tool of the server runs
 - **THEN** no extra question is asked
