@@ -15,4 +15,4 @@
 
 - [x] 3.1 Unit tests for the scripts and the hook; a stand-in server with invented data
 - [x] 3.2 lint-leaks, build check, OpenSpec and plugin validation
-- [ ] 3.3 Trial run of the skills in a session against the stand-in
+- [x] 3.3 Trial run of the skills in a session against the stand-in

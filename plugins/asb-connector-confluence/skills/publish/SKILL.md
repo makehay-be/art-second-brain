@@ -17,7 +17,7 @@ Site, space and parent page: `<meta>/Wiki-connection.md`.
 
 ## What it does, and nothing else
 
-Create a new page from one note, or replace the text and title of a page that `publish.py status` knows. Any other page: say that this skill does not change it and that the user does it in the wiki. Never delete, move, archive, comment, label or change permissions.
+Create a new page from one note, or replace the text and title of a page in the register (`publish.py status --page <id>` or `--note "<note>"`; it needs one of the two). Any other page: say that this skill does not change it and that the user does it in the wiki. Never delete, move, archive, comment, label or change permissions.
 
 ## Step 1: prepare
 
