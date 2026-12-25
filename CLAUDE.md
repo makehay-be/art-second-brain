@@ -1,6 +1,6 @@
 # ART second brain
 
-A modular Obsidian second brain for SAFe Product Owners and System Architects, shipped as a Claude Code plugin marketplace.
+A modular Obsidian second brain for SAFe Product Owners and System Architects, shipped as a plugin marketplace for Claude Code and GitHub Copilot.
 
 ## Ground rules
 

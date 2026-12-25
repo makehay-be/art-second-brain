@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 351" width="480" height="351" role="img" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<title>Week 1, 2027, 26h30 worked</title>
+<rect x="0.0" y="0.0" width="480.0" height="351.0" rx="8" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="17" fill="#222222" text-anchor="start" font-weight="600">Week 1, 2027</text>
+<text x="466.0" y="28.0" font-size="15" fill="#222222" text-anchor="end">26h30 worked</text>
+<rect x="14.0" y="44.0" width="133.5" height="247.0" rx="4" fill="#5a5a9e"/>
+<text x="24.0" y="68.0" font-size="16" fill="#ffffff" text-anchor="start" font-weight="600">PRJ-Data-pl…</text>
+<text x="24.0" y="88.0" font-size="14" fill="#ffffff" text-anchor="start">8h00 · 30.2%</text>
+<rect x="150.5" y="44.0" width="227.3" height="126.6" rx="4" fill="#3b6fa0"/>
+<text x="160.5" y="68.0" font-size="16" fill="#ffffff" text-anchor="start" font-weight="600">PRJ-Webshop-checkout</text>
+<text x="160.5" y="88.0" font-size="14" fill="#ffffff" text-anchor="start">7h00 · 26.4%</text>
+<rect x="150.5" y="173.6" width="227.3" height="117.4" rx="4" fill="#b4540a"/>
+<text x="160.5" y="197.6" font-size="16" fill="#ffffff" text-anchor="start" font-weight="600">Product-Owner</text>
+<text x="160.5" y="217.6" font-size="14" fill="#ffffff" text-anchor="start">6h30 · 24.5%</text>
+<rect x="380.7" y="44.0" width="82.3" height="147.0" rx="4" fill="#8a4f80"/>
+<text x="421.9" y="122.5" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">1</text>
+<rect x="380.7" y="194.0" width="82.3" height="97.0" rx="4" fill="#7a5c2e"/>
+<text x="421.9" y="247.5" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">2</text>
+<text x="14.0" y="318.0" font-size="14" fill="#555555" text-anchor="start">1: Architect 3h00 · 11.3% · 2: Overhead 2h00 · 7.5%</text>
+<text x="14.0" y="337.0" font-size="14" fill="#555555" text-anchor="start">Full names: PRJ-Data-platform</text>
+</svg>

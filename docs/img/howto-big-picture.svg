@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 476 308" width="476" height="308" role="img" aria-labelledby="t d">
+<title id="t">How-to: the pieces</title>
+<desc id="d">You work in your AI assistant, which runs the plugins on a folder of Markdown notes that you read in Obsidian.</desc>
+<style>
+  text{font-family:ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;}
+  .hdr{fill:#1A1A1A;font-size:12px;font-weight:700;}
+  .lbl{fill:#1A1A1A;font-size:11.5px;}
+  .ttl{fill:#2c2c2a;font-size:15px;font-weight:700;}
+  .ttl-suffix{fill:#8c8a82;font-size:13px;font-weight:400;}
+  .rel{fill:#4a4a48;font-size:10.5px;}
+  .macro{fill:#7a7872;font-size:8.7px;}
+  .ftr{fill:#8c8a82;font-size:10px;}
+  .ln{stroke:#5A5A5A;stroke-width:1.4;fill:none;}
+</style>
+<defs>
+  <marker id="amk-arrow-filled" markerWidth="11" markerHeight="9" refX="10" refY="4.5" orient="auto">
+    <path d="M0,0 L10,4.5 L0,9 Z" fill="#5A5A5A"/></marker>
+  <marker id="amk-arrow-open" markerWidth="13" markerHeight="11" refX="11" refY="5.5" orient="auto">
+    <path d="M0,0 L11,5.5 L0,11" fill="none" stroke="#5A5A5A" stroke-width="1.4"/></marker>
+  <marker id="amk-arrow-small" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
+    <path d="M0,0 L8,4 L0,8" fill="none" stroke="#5A5A5A" stroke-width="1.2"/></marker>
+  <marker id="amk-triangle-open" markerWidth="13" markerHeight="11" refX="12" refY="5.5" orient="auto">
+    <path d="M0,0 L12,5.5 L0,11 Z" fill="#FCFCFA" stroke="#5A5A5A" stroke-width="1.3"/></marker>
+  <marker id="amk-diamond-filled" markerWidth="15" markerHeight="10" refX="0" refY="5" orient="auto">
+    <path d="M0,5 L7,0 L14,5 L7,10 Z" fill="#5A5A5A"/></marker>
+  <marker id="amk-diamond-open" markerWidth="15" markerHeight="10" refX="0" refY="5" orient="auto">
+    <path d="M0,5 L7,0 L14,5 L7,10 Z" fill="#FCFCFA" stroke="#5A5A5A" stroke-width="1.3"/></marker>
+  <marker id="amk-dot" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+    <circle cx="4" cy="4" r="3.2" fill="#5A5A5A"/></marker>
+</defs>
+<rect x="1" y="1" width="474" height="306" rx="14" fill="#FCFCFA" stroke="#E7E5DD"/>
+<text class="ttl" x="26" y="27">How-to: the pieces</text>
+<rect x="295" y="210" width="155" height="46" rx="2" fill="#FFFFB5" stroke="#A3A339" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><circle cx="439" cy="220" r="2.6"/><path d="M439,222.8 L439,227 M435,224.5 L443,224.5 M439,227 L436,230 M439,227 L442,230"/></g>
+<text class="lbl" x="308" y="230.0">You: PO or System</text>
+<text class="lbl" x="308" y="243.5">Architect</text>
+<rect x="55" y="42" width="181" height="102" rx="2" fill="#C9E7B7" stroke="#5F8F4B" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><circle cx="226.7" cy="53.8" r="4.2"/><circle cx="224" cy="56.8" r="4.2" fill="#C9E7B7"/></g>
+<text class="hdr" x="68" y="63.5">Claude Code or GitHub</text>
+<text class="hdr" x="68" y="77.0">Copilot</text>
+<rect x="78" y="85" width="134" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="197" y="93" width="11" height="11"/><rect x="194" y="95" width="5" height="3"/><rect x="194" y="99.5" width="5" height="3"/></g>
+<text class="lbl" x="91" y="111.8">asb plugins</text>
+<rect x="26" y="184" width="239" height="98" rx="2" fill="#C9E7B7" stroke="#5F8F4B" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><circle cx="255.7" cy="195.8" r="4.2"/><circle cx="253" cy="198.8" r="4.2" fill="#C9E7B7"/></g>
+<text class="hdr" x="39" y="205.5">Obsidian</text>
+<rect x="39" y="214" width="213" height="55" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<path d="M39,237 L252,237" stroke="#3D9797" stroke-width="1"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="234" y="222" width="14" height="11"/><path d="M234,225.5 L248,225.5"/></g>
+<text class="lbl" x="52" y="256.8">Your vault: Markdown notes</text>
+<polyline class="ln" points="236,93 372,93 372,210" marker-end="url(#amk-arrow-open)"/>
+<rect x="254" y="84.8" width="101" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="304" y="97.2" text-anchor="middle">→ asks, proposes</text>
+<polyline class="ln" points="265,208 372,208 372,210" marker-end="url(#amk-arrow-open)"/>
+<rect x="277" y="199.8" width="84" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="318" y="212.2" text-anchor="middle">→ shows notes</text>
+<polyline class="ln" points="145,131 145,214" stroke-dasharray="1.5 3" marker-end="url(#amk-arrow-small)"/>
+<rect x="97" y="164.2" width="96" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="145" y="176.8" text-anchor="middle">→ reads, writes</text>
+</svg>
