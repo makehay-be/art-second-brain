@@ -1,8 +1,16 @@
 # Changelog
 
-## 0.5.1 (2026-12-25)
+## 0.5.3 (2026-12-25)
 
 - Shared scripts: the Confluence connector is a known module, with the write rule and the write log of the connectors.
+
+## 0.5.2 (2026-12-25)
+
+- Updated shared files (calendar connector).
+
+## 0.5.1 (2026-12-25)
+
+- Updated shared scripts: switching a module or role on also sets `updated` in Kit-Config.
 
 ## 0.5.0 (2026-12-25)
 

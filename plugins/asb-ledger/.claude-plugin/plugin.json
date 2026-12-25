@@ -1,7 +1,7 @@
 {
   "name": "asb-ledger",
   "displayName": "ART second brain: ledger",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "description": "A tree of numbered accounts over the projects and areas of the vault, with guardrails for booked time. Skills: setup, assign, overview.",
   "author": {
     "name": "Make Hay"
