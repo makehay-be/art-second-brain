@@ -38,8 +38,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import journal as jn  # noqa: E402
 import kit_contract as kc  # noqa: E402
+import ledger as lg  # noqa: E402
 import pi_calendar as pc  # noqa: E402
 import time_views as tv  # noqa: E402
+from targets import Targets, link_name  # noqa: E402
 
 PLAN_NOTE = "Time-plan.md"
 HEADING = "Time"
@@ -48,7 +50,7 @@ VIEWS_FOLDER = "Time-views"
 LINE_RE = re.compile(r"^\s*[-*] +(.*)$")
 RANGE_RE = re.compile(r"^(\d{1,2}):(\d{2})\s*[-\u2013]\s*(\d{1,2}):(\d{2})(?=\s|$)")
 DURATION_RE = re.compile(r"^(?:(\d+)h(?:(\d{1,2})m?)?|(\d+)m|(\d+[.,]\d+)h)(?=\s|$)")
-FIELD_RE = re.compile(r"\[(for|item|about)::\s*((?:\[\[[^\]]*\]\]|[^\[\]])*)\]")
+FIELD_RE = re.compile(r"\[(for|item|about|ledger)::\s*((?:\[\[[^\]]*\]\]|[^\[\]])*)\]")
 LINK_RE = re.compile(r"^\[\[([^\]]+)\]\]$")
 ANY_LINK_RE = re.compile(r"\[\[([^\]]+)\]\]")
 PICTURE_RE = re.compile(r"^\s*(?:[-*] +)?!(?:\[\[[^\]]+\]\]|\[[^\]]*\]\([^)]*\))\s*$")
@@ -68,14 +70,11 @@ class Booking:
     item: str
     description: str
     about: str = ""
+    account: str = ""  # the account written on the line, with the ledger module
 
 
 def clock(minutes: int | None) -> str:
     return "" if minutes is None else f"{minutes // 60:02d}:{minutes % 60:02d}"
-
-
-def link_name(inner: str) -> str:
-    return re.split(r"\\?\||#", inner, maxsplit=1)[0].strip()
 
 
 def link_label(inner: str) -> str:
@@ -111,7 +110,7 @@ def parse_line(day: dt.date, number: int, text: str) -> Booking:
     else:
         raise ValueError("no time range or duration at the start")
     rest = rest[m.end():]
-    found: dict[str, list[str]] = {"for": [], "item": [], "about": []}
+    found: dict[str, list[str]] = {"for": [], "item": [], "about": [], "ledger": []}
     for key, value in FIELD_RE.findall(rest):
         found[key].append(value.strip())
     if len(found["for"]) != 1:
@@ -124,11 +123,14 @@ def parse_line(day: dt.date, number: int, text: str) -> Booking:
     about = LINK_RE.match(found["about"][0]) if len(found["about"]) == 1 else None
     if found["about"] and not about:
         raise ValueError("'about' must be one link: [about:: [[note]]]")
+    if len(found["ledger"]) > 1:
+        raise ValueError("more than one ledger account")
     description = " ".join(FIELD_RE.sub(" ", rest).split())
     if not description:
         raise ValueError("no description")
     return Booking(day, number, text.strip(), start, end, minutes, link_name(link.group(1)),
-                   "".join(found["item"]), description, about.group(1) if about else "")
+                   "".join(found["item"]), description, about.group(1) if about else "",
+                   "".join(found["ledger"]))
 
 
 def plain_lines(text: str):
@@ -177,41 +179,6 @@ def parse_lines(day: dt.date, lines: list[tuple[int, str]]) -> tuple[list[Bookin
         except ValueError as e:
             bad.append({"date": day.isoformat(), "line": n, "text": line.strip(), "reason": str(e)})
     return good, bad
-
-
-class Targets:
-    """Resolves links to notes in the projects, areas and archive folders."""
-
-    def __init__(self, vault: Path, cfg: kc.Config):
-        self.vault = vault
-        self.area = re.compile(rf"^{re.escape(cfg.field_name('type'))}:\s*[\"']?{re.escape(cfg.value('type', 'area'))}[\"']?\s*$", re.M)
-        self.active = [cfg.folders["projects"], cfg.folders["areas"]]
-        self.by_name: dict[str, list[Path]] = {}
-        for folder in (*self.active, cfg.folders["archive"]):
-            for path in sorted((vault / folder).rglob("*.md")):
-                rel = path.relative_to(vault)
-                self.by_name.setdefault(rel.stem.lower(), []).append(rel)
-
-    def resolve(self, name: str) -> Path:
-        wanted = name.removesuffix(".md").lower()
-        hits = [p for p in self.by_name.get(wanted.rsplit("/", 1)[-1], [])
-                if "/" not in wanted or f"/{p.with_suffix('').as_posix()}".lower().endswith(f"/{wanted}")]
-        active = [p for p in hits if p.parts[0] in self.active]
-        hits = active or hits
-        if not hits:
-            raise ValueError("no project or area with this name")
-        if len(hits) > 1:
-            raise ValueError("more than one note with this name: " + ", ".join(p.as_posix() for p in hits))
-        return hits[0]
-
-    def listing(self) -> list[str]:
-        """Hub notes of projects and areas, and other notes of type area."""
-        def fits(p: Path) -> bool:
-            if p.parts[0] not in self.active or len(p.parts) < 3:
-                return False
-            return p.stem == p.parent.name or bool(
-                self.area.search((self.vault / p).read_text(encoding="utf-8").partition("\n---")[0]))
-        return sorted(p.as_posix() for paths in self.by_name.values() for p in paths if fits(p))
 
 
 def covers(plan: Path, target: Path) -> bool:
@@ -347,6 +314,40 @@ def meetings(vault: Path, cfg: kc.Config, day: dt.date, bookings: list[Booking])
     return rows
 
 
+class Accounts:
+    """The account of each booking: the one on its line, or that of its project or area."""
+
+    def __init__(self, vault: Path, cfg: kc.Config, targets: Targets):
+        self.vault, self.cfg, self.targets = vault, cfg, targets
+        self.tree, self.problems = lg.read_tree(vault, cfg)
+
+    def of(self, b: Booking) -> str:
+        if b.account:
+            return b.account
+        try:
+            return lg.account_of(self.vault, self.cfg, self.targets.resolve(b.target))
+        except ValueError:
+            return ""
+
+    def table(self, bookings: list[Booking], free: set[int], worked: int) -> dict:
+        """Time per account, the accounts below it included, and what has no account."""
+        own: dict[str, int] = {}
+        none: dict[str, int] = {}
+        for i, b in enumerate(bookings):
+            if i in free:
+                continue
+            if number := self.of(b):
+                own[number] = own.get(number, 0) + b.minutes
+            else:
+                none[b.target] = none.get(b.target, 0) + b.minutes
+        return {"accounts": lg.totals(self.tree, own, worked),
+                "no_account": [{"target": t, "minutes": m} for t, m in sorted(none.items())]}
+
+    def unknown(self, bookings: list[Booking]) -> list[dict]:
+        return [{"date": b.date.isoformat(), "text": b.text, "account": number}
+                for b in bookings if (number := self.of(b)) and number not in self.tree]
+
+
 def find_problems(bookings: list[Booking], targets: Targets, links: Links) -> dict:
     overlaps, gaps, unknown, broken = [], [], [], []
     for b in bookings:
@@ -377,7 +378,8 @@ def report(vault: Path, cfg: kc.Config, first: dt.date, last: dt.date) -> dict:
     per_plan = [0] * len(plan)
     unplanned: dict[str, int] = {}
     free: set[str] = set()  # targets marked as not worked
-    for b in bookings:
+    free_lines: set[int] = set()
+    for i_line, b in enumerate(bookings):
         per_day[b.date.isoformat()] = per_day.get(b.date.isoformat(), 0) + b.minutes
         try:
             path = targets.resolve(b.target)
@@ -391,6 +393,7 @@ def report(vault: Path, cfg: kc.Config, first: dt.date, last: dt.date) -> dict:
             per_plan[best] += b.minutes
             if plan[best]["share"] is None:
                 free.add(name)
+                free_lines.add(i_line)
         else:
             unplanned[name] = unplanned.get(name, 0) + b.minutes
     total = sum(per_day.values())
@@ -418,6 +421,11 @@ def report(vault: Path, cfg: kc.Config, first: dt.date, last: dt.date) -> dict:
         "problems": {"unreadable": unreadable, **find_problems(bookings, targets, Links(vault, cfg)),
                      "plan": plan_problems},
     }
+    if cfg.enabled(lg.MODULE):
+        accounts = Accounts(vault, cfg, targets)
+        out.update(accounts.table(bookings, free_lines, worked))
+        out["problems"]["unknown_accounts"] = accounts.unknown(bookings)
+        out["problems"]["ledger"] = accounts.problems
     if first == last and cfg.enabled("meetings"):
         out["meetings_not_booked"] = [m["heading"] for m in meetings(vault, cfg, first, bookings) if not m["booked"]]
     return out
@@ -427,11 +435,13 @@ def export(vault: Path, cfg: kc.Config, first: dt.date, last: dt.date) -> tuple[
     bookings, unreadable = load_period(vault, cfg, first, last)
     out = io.StringIO()
     w = csv.writer(out, delimiter=";", lineterminator="\n")
-    w.writerow(["date", "start", "end", "hours", "target", "item", "description"])
+    accounts = Accounts(vault, cfg, Targets(vault, cfg)) if cfg.enabled(lg.MODULE) else None
+    w.writerow(["date", "start", "end", "hours", "target", "item", "description"] + (["account"] if accounts else []))
     for b in bookings:
         w.writerow([b.date.isoformat(), clock(b.start), clock(b.end), f"{b.minutes / 60:.2f}",
                     b.target.rsplit("/", 1)[-1], b.item,
-                    ANY_LINK_RE.sub(lambda m: link_label(m.group(1)), b.description)])
+                    ANY_LINK_RE.sub(lambda m: link_label(m.group(1)), b.description)]
+                   + ([accounts.of(b)] if accounts else []))
     return out.getvalue(), len(unreadable)
 
 
@@ -482,9 +492,12 @@ def check(vault: Path, cfg: kc.Config, day: dt.date, text: str) -> dict:
     existing, _ = load_period(vault, cfg, day, day)
     new, bad = parse_lines(day, [(n, line) for n, line in enumerate(text.split("\n"), 1) if line.strip()])
     both = sorted(existing + new, key=lambda b: (b.start is None, b.start or 0))
-    return {"date": day.isoformat(), "minutes": sum(b.minutes for b in both),
+    out = {"date": day.isoformat(), "minutes": sum(b.minutes for b in both),
             "new_minutes": sum(b.minutes for b in new),
             "problems": {"unreadable": bad, **find_problems(both, Targets(vault, cfg), Links(vault, cfg))}}
+    if cfg.enabled(lg.MODULE):
+        out["problems"]["unknown_accounts"] = Accounts(vault, cfg, Targets(vault, cfg)).unknown(both)
+    return out
 
 
 def period(a: argparse.Namespace) -> tuple[dt.date, dt.date]:
