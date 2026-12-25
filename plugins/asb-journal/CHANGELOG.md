@@ -1,8 +1,16 @@
 # Changelog
 
-## 0.1.8 (2026-12-25)
+## 0.1.10 (2026-12-25)
 
 - Shared code of the connectors added; no change in behaviour.
+
+## 0.1.9 (2026-12-25)
+
+- Updated shared scripts.
+
+## 0.1.8 (2026-12-24)
+
+- Updated shared scripts.
 
 ## 0.1.7 (2026-12-24)
 

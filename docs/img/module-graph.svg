@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1188 461" width="1188" height="461" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1137 656" width="1137" height="656" role="img" aria-labelledby="t d">
 <title id="t">ART second brain: module graph</title>
-<desc id="d">The plugins of the suite and what each depends on: asb-core is the only foundation, the two role plugins, the journal, the meetings, the time and the Azure DevOps connector module are available today, and the other optional modules are planned.</desc>
+<desc id="d">The plugins of the suite and what each depends on: asb-core is the only foundation, the two role plugins, the journal, the meetings, the time, the PI cadence, the ledger and the Azure DevOps connector module are available today, and the other optional modules are planned.</desc>
 <style>
   text{font-family:ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;}
   .hdr{fill:#1A1A1A;font-size:12px;font-weight:700;}
@@ -28,72 +28,78 @@
   <marker id="amk-dot" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
     <circle cx="4" cy="4" r="3.2" fill="#5A5A5A"/></marker>
 </defs>
-<rect x="1" y="1" width="1186" height="459" rx="14" fill="#FCFCFA" stroke="#E7E5DD"/>
+<rect x="1" y="1" width="1135" height="654" rx="14" fill="#FCFCFA" stroke="#E7E5DD"/>
 <text class="ttl" x="26" y="27">ART second brain: module graph</text>
-<rect x="26" y="42" width="786" height="393" rx="3" fill="#F2F2EF" stroke="#8C8A82" stroke-width="1.3" stroke-dasharray="6 4"/>
-<g fill="none" stroke="#1A1A1A" stroke-width="1.15" stroke-dasharray="2.5 2"><path d="M794,52.5 l5,0 l0,-2.5 l9,0 l0,11 l-14,0 z"/></g>
+<rect x="26" y="42" width="1085" height="469" rx="3" fill="#F2F2EF" stroke="#8C8A82" stroke-width="1.3" stroke-dasharray="6 4"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15" stroke-dasharray="2.5 2"><path d="M1093,52.5 l5,0 l0,-2.5 l9,0 l0,11 l-14,0 z"/></g>
 <text class="hdr" x="39" y="63.5">Available</text>
-<rect x="338" y="224" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
-<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="485" y="232" width="11" height="11"/><rect x="482" y="234" width="5" height="3"/><rect x="482" y="238.5" width="5" height="3"/></g>
-<text class="lbl" x="351" y="250.8">asb-core</text>
+<rect x="338" y="72" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="485" y="80" width="11" height="11"/><rect x="482" y="82" width="5" height="3"/><rect x="482" y="86.5" width="5" height="3"/></g>
+<text class="lbl" x="351" y="98.8">asb-core</text>
 <rect x="39" y="72" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
 <g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="186" y="80" width="11" height="11"/><rect x="183" y="82" width="5" height="3"/><rect x="183" y="86.5" width="5" height="3"/></g>
 <text class="lbl" x="52" y="98.8">asb-role-architect</text>
-<rect x="39" y="148" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
-<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="186" y="156" width="11" height="11"/><rect x="183" y="158" width="5" height="3"/><rect x="183" y="162.5" width="5" height="3"/></g>
-<text class="lbl" x="52" y="174.8">asb-role-po</text>
-<rect x="39" y="376" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
-<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="186" y="384" width="11" height="11"/><rect x="183" y="386" width="5" height="3"/><rect x="183" y="390.5" width="5" height="3"/></g>
-<text class="lbl" x="52" y="402.8">asb-journal</text>
-<rect x="39" y="224" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
-<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="186" y="232" width="11" height="11"/><rect x="183" y="234" width="5" height="3"/><rect x="183" y="238.5" width="5" height="3"/></g>
-<text class="lbl" x="52" y="250.8">asb-meetings</text>
+<rect x="637" y="148" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="784" y="156" width="11" height="11"/><rect x="781" y="158" width="5" height="3"/><rect x="781" y="162.5" width="5" height="3"/></g>
+<text class="lbl" x="650" y="174.8">asb-role-po</text>
+<rect x="637" y="72" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="784" y="80" width="11" height="11"/><rect x="781" y="82" width="5" height="3"/><rect x="781" y="86.5" width="5" height="3"/></g>
+<text class="lbl" x="650" y="98.8">asb-journal</text>
+<rect x="637" y="300" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="784" y="308" width="11" height="11"/><rect x="781" y="310" width="5" height="3"/><rect x="781" y="314.5" width="5" height="3"/></g>
+<text class="lbl" x="650" y="326.8">asb-meetings</text>
+<rect x="936" y="72" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="1083" y="80" width="11" height="11"/><rect x="1080" y="82" width="5" height="3"/><rect x="1080" y="86.5" width="5" height="3"/></g>
+<text class="lbl" x="949" y="98.8">asb-time</text>
 <rect x="637" y="376" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
 <g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="784" y="384" width="11" height="11"/><rect x="781" y="386" width="5" height="3"/><rect x="781" y="390.5" width="5" height="3"/></g>
-<text class="lbl" x="650" y="402.8">asb-time</text>
-<rect x="39" y="300" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
-<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="186" y="308" width="11" height="11"/><rect x="183" y="310" width="5" height="3"/><rect x="183" y="314.5" width="5" height="3"/></g>
-<text class="lbl" x="52" y="326.8">asb-connector-ado</text>
-<rect x="949" y="42" width="213" height="393" rx="3" fill="#F2F2EF" stroke="#8C8A82" stroke-width="1.3" stroke-dasharray="6 4"/>
-<g fill="none" stroke="#1A1A1A" stroke-width="1.15" stroke-dasharray="2.5 2"><path d="M1144,52.5 l5,0 l0,-2.5 l9,0 l0,11 l-14,0 z"/></g>
-<text class="hdr" x="962" y="63.5">Planned (optional modules)</text>
-<rect x="968" y="72" width="174" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
-<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="1127" y="80" width="11" height="11"/><rect x="1124" y="82" width="5" height="3"/><rect x="1124" y="86.5" width="5" height="3"/></g>
-<text class="lbl" x="981" y="98.8">ledger</text>
-<rect x="968" y="148" width="174" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
-<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="1127" y="156" width="11" height="11"/><rect x="1124" y="158" width="5" height="3"/><rect x="1124" y="162.5" width="5" height="3"/></g>
-<text class="lbl" x="981" y="174.8">pi-cadence</text>
-<rect x="968" y="224" width="174" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
-<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="1127" y="232" width="11" height="11"/><rect x="1124" y="234" width="5" height="3"/><rect x="1124" y="238.5" width="5" height="3"/></g>
-<text class="lbl" x="981" y="250.8">connector-confluence</text>
-<rect x="968" y="300" width="174" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
-<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="1127" y="308" width="11" height="11"/><rect x="1124" y="310" width="5" height="3"/><rect x="1124" y="314.5" width="5" height="3"/></g>
-<text class="lbl" x="981" y="326.8">connector-calendar</text>
-<rect x="968" y="376" width="174" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
-<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="1127" y="384" width="11" height="11"/><rect x="1124" y="386" width="5" height="3"/><rect x="1124" y="390.5" width="5" height="3"/></g>
-<text class="lbl" x="981" y="402.8">server</text>
-<polyline class="ln" points="446,224 446,95 201,95" marker-end="url(#amk-arrow-open)"/>
-<rect x="267" y="86.8" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
-<text class="rel" x="324" y="99.2" text-anchor="middle">→ config, scaffold</text>
-<polyline class="ln" points="392,224 392,171 201,171" marker-end="url(#amk-arrow-open)"/>
-<rect x="240" y="162.8" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
-<text class="rel" x="296" y="175.2" text-anchor="middle">→ config, scaffold</text>
-<polyline class="ln" points="500,236 949,236" marker-end="url(#amk-arrow-open)"/>
-<rect x="668" y="227.8" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
-<text class="rel" x="724" y="240.2" text-anchor="middle">↓ config, scaffold</text>
-<polyline class="ln" points="201,410 637,410" marker-end="url(#amk-arrow-open)"/>
-<rect x="377" y="401.8" width="84" height="16.5" fill="#FCFCFA" opacity="0.92"/>
-<text class="rel" x="419" y="414.2" text-anchor="middle">← daily notes</text>
-<polyline class="ln" points="446,270 446,388 201,388" marker-end="url(#amk-arrow-open)"/>
-<rect x="267" y="379.8" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
-<text class="rel" x="324" y="392.2" text-anchor="middle">→ config, scaffold</text>
-<polyline class="ln" points="338,247 201,247" marker-end="url(#amk-arrow-open)"/>
-<rect x="213" y="238.8" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
-<text class="rel" x="270" y="251.2" text-anchor="middle">→ config, scaffold</text>
-<polyline class="ln" points="500,258 718,258 718,376" marker-end="url(#amk-arrow-open)"/>
-<rect x="552" y="249.8" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
-<text class="rel" x="609" y="262.2" text-anchor="middle">← config, scaffold</text>
-<polyline class="ln" points="392,270 392,323 201,323" marker-end="url(#amk-arrow-open)"/>
-<rect x="240" y="314.8" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
-<text class="rel" x="296" y="327.2" text-anchor="middle">→ config, scaffold</text>
+<text class="lbl" x="650" y="402.8">asb-pi-cadence</text>
+<rect x="637" y="452" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="784" y="460" width="11" height="11"/><rect x="781" y="462" width="5" height="3"/><rect x="781" y="466.5" width="5" height="3"/></g>
+<text class="lbl" x="650" y="478.8">asb-ledger</text>
+<rect x="637" y="224" width="162" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="784" y="232" width="11" height="11"/><rect x="781" y="234" width="5" height="3"/><rect x="781" y="238.5" width="5" height="3"/></g>
+<text class="lbl" x="650" y="250.8">asb-connector-ado</text>
+<rect x="234" y="541" width="668" height="89" rx="3" fill="#F2F2EF" stroke="#8C8A82" stroke-width="1.3" stroke-dasharray="6 4"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15" stroke-dasharray="2.5 2"><path d="M884,551.5 l5,0 l0,-2.5 l9,0 l0,11 l-14,0 z"/></g>
+<text class="hdr" x="247" y="562.5">Planned (optional modules)</text>
+<rect x="715" y="571" width="174" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="874" y="579" width="11" height="11"/><rect x="871" y="581" width="5" height="3"/><rect x="871" y="585.5" width="5" height="3"/></g>
+<text class="lbl" x="728" y="597.8">connector-confluence</text>
+<rect x="481" y="571" width="174" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="640" y="579" width="11" height="11"/><rect x="637" y="581" width="5" height="3"/><rect x="637" y="585.5" width="5" height="3"/></g>
+<text class="lbl" x="494" y="597.8">connector-calendar</text>
+<rect x="247" y="571" width="174" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="406" y="579" width="11" height="11"/><rect x="403" y="581" width="5" height="3"/><rect x="403" y="585.5" width="5" height="3"/></g>
+<text class="lbl" x="260" y="597.8">server</text>
+<polyline class="ln" points="338,95 201,95" marker-end="url(#amk-arrow-open)"/>
+<rect x="213" y="86.8" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="270" y="99.2" text-anchor="middle">→ config, scaffold</text>
+<polyline class="ln" points="477,118 477,171 637,171" marker-end="url(#amk-arrow-open)"/>
+<rect x="500" y="162.8" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="557" y="175.2" text-anchor="middle">→ config, scaffold</text>
+<polyline class="ln" points="361,118 361,541" marker-end="url(#amk-arrow-open)"/>
+<rect x="304" y="321.2" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="361" y="333.8" text-anchor="middle">↓ config, scaffold</text>
+<polyline class="ln" points="799,84 936,84" marker-end="url(#amk-arrow-open)"/>
+<rect x="826" y="75.8" width="84" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="868" y="88.2" text-anchor="middle">← daily notes</text>
+<polyline class="ln" points="500,84 637,84" marker-end="url(#amk-arrow-open)"/>
+<rect x="512" y="75.8" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="568" y="88.2" text-anchor="middle">→ config, scaffold</text>
+<polyline class="ln" points="431,118 431,323 637,323" marker-end="url(#amk-arrow-open)"/>
+<rect x="477" y="314.8" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="534" y="327.2" text-anchor="middle">→ config, scaffold</text>
+<polyline class="ln" points="378,72 378,52 976,52 976,72" marker-end="url(#amk-arrow-open)"/>
+<rect x="620" y="43.8" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="677" y="56.2" text-anchor="middle">← config, scaffold</text>
+<polyline class="ln" points="407,118 407,399 637,399" marker-end="url(#amk-arrow-open)"/>
+<rect x="350" y="250.2" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="407" y="262.8" text-anchor="middle">→ config, scaffold</text>
+<polyline class="ln" points="384,118 384,475 637,475" marker-end="url(#amk-arrow-open)"/>
+<rect x="327" y="288.2" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="384" y="300.8" text-anchor="middle">→ config, scaffold</text>
+<polyline class="ln" points="454,118 454,247 637,247" marker-end="url(#amk-arrow-open)"/>
+<rect x="489" y="238.8" width="113" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="546" y="251.2" text-anchor="middle">→ config, scaffold</text>
 </svg>
