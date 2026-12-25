@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 518 342" width="518" height="342" role="img" aria-labelledby="t d">
+<title id="t">How-to: what happens before anything is written</title>
+<desc id="d">A skill reads, proposes, waits for your yes and only then writes; a write outside the vault is also logged.</desc>
+<style>
+  text{font-family:ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;}
+  .hdr{fill:#1A1A1A;font-size:12px;font-weight:700;}
+  .lbl{fill:#1A1A1A;font-size:11.5px;}
+  .ttl{fill:#2c2c2a;font-size:15px;font-weight:700;}
+  .ttl-suffix{fill:#8c8a82;font-size:13px;font-weight:400;}
+  .rel{fill:#4a4a48;font-size:10.5px;}
+  .macro{fill:#7a7872;font-size:8.7px;}
+  .ftr{fill:#8c8a82;font-size:10px;}
+  .ln{stroke:#5A5A5A;stroke-width:1.4;fill:none;}
+</style>
+<defs>
+  <marker id="amk-arrow-filled" markerWidth="11" markerHeight="9" refX="10" refY="4.5" orient="auto">
+    <path d="M0,0 L10,4.5 L0,9 Z" fill="#5A5A5A"/></marker>
+  <marker id="amk-arrow-open" markerWidth="13" markerHeight="11" refX="11" refY="5.5" orient="auto">
+    <path d="M0,0 L11,5.5 L0,11" fill="none" stroke="#5A5A5A" stroke-width="1.4"/></marker>
+  <marker id="amk-arrow-small" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
+    <path d="M0,0 L8,4 L0,8" fill="none" stroke="#5A5A5A" stroke-width="1.2"/></marker>
+  <marker id="amk-triangle-open" markerWidth="13" markerHeight="11" refX="12" refY="5.5" orient="auto">
+    <path d="M0,0 L12,5.5 L0,11 Z" fill="#FCFCFA" stroke="#5A5A5A" stroke-width="1.3"/></marker>
+  <marker id="amk-diamond-filled" markerWidth="15" markerHeight="10" refX="0" refY="5" orient="auto">
+    <path d="M0,5 L7,0 L14,5 L7,10 Z" fill="#5A5A5A"/></marker>
+  <marker id="amk-diamond-open" markerWidth="15" markerHeight="10" refX="0" refY="5" orient="auto">
+    <path d="M0,5 L7,0 L14,5 L7,10 Z" fill="#FCFCFA" stroke="#5A5A5A" stroke-width="1.3"/></marker>
+  <marker id="amk-dot" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+    <circle cx="4" cy="4" r="3.2" fill="#5A5A5A"/></marker>
+</defs>
+<rect x="1" y="1" width="516" height="340" rx="14" fill="#FCFCFA" stroke="#E7E5DD"/>
+<text class="ttl" x="26" y="27">How-to: what happens before anything is written</text>
+<rect x="26" y="270" width="187" height="46" rx="6" fill="#FFFFB5" stroke="#A3A339" stroke-width="1.3"/>
+<path d="M195,280 l8,0 l0,-3 l6,6.5 l-6,6.5 l0,-3 l-8,0 z" fill="none" stroke="#1A1A1A" stroke-width="1.15"/>
+<text class="lbl" x="39" y="290.0">Read configuration and</text>
+<text class="lbl" x="39" y="303.5">input</text>
+<rect x="286" y="270" width="206" height="46" rx="6" fill="#FFFFB5" stroke="#A3A339" stroke-width="1.3"/>
+<path d="M474,280 l8,0 l0,-3 l6,6.5 l-6,6.5 l0,-3 l-8,0 z" fill="none" stroke="#1A1A1A" stroke-width="1.15"/>
+<text class="lbl" x="299" y="296.8">Show the proposal</text>
+<rect x="286" y="194" width="206" height="46" rx="6" fill="#FFFFB5" stroke="#A3A339" stroke-width="1.3"/>
+<path d="M474,204 l8,0 l0,-3 l6,6.5 l-6,6.5 l0,-3 l-8,0 z" fill="none" stroke="#1A1A1A" stroke-width="1.15"/>
+<text class="lbl" x="299" y="220.8">You say yes</text>
+<rect x="286" y="118" width="206" height="46" rx="6" fill="#FFFFB5" stroke="#A3A339" stroke-width="1.3"/>
+<path d="M474,128 l8,0 l0,-3 l6,6.5 l-6,6.5 l0,-3 l-8,0 z" fill="none" stroke="#1A1A1A" stroke-width="1.15"/>
+<text class="lbl" x="299" y="144.8">Write</text>
+<rect x="26" y="114" width="187" height="55" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<path d="M26,137 L213,137" stroke="#3D9797" stroke-width="1"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="195" y="122" width="14" height="11"/><path d="M195,125.5 L209,125.5"/></g>
+<text class="lbl" x="39" y="156.8">Vault notes</text>
+<rect x="286" y="42" width="206" height="46" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
+<g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="477" y="50" width="11" height="11"/><rect x="474" y="52" width="5" height="3"/><rect x="474" y="56.5" width="5" height="3"/></g>
+<text class="lbl" x="299" y="62.0">Calendar, wiki or backlog</text>
+<text class="lbl" x="299" y="75.5">(level 3)</text>
+<polyline class="ln" points="213,293 286,293" marker-end="url(#amk-arrow-filled)"/>
+<polyline class="ln" points="389,270 389,240" marker-end="url(#amk-arrow-filled)"/>
+<polyline class="ln" points="389,194 389,164" marker-end="url(#amk-arrow-filled)"/>
+<polyline class="ln" points="286,141 213,141" stroke-dasharray="1.5 3" marker-end="url(#amk-arrow-small)"/>
+<rect x="225" y="132.8" width="49" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="250" y="145.2" text-anchor="middle">→ vault</text>
+<polyline class="ln" points="389,118 389,88" stroke-dasharray="7 5" marker-end="url(#amk-arrow-filled)"/>
+<rect x="353" y="94.8" width="72" height="16.5" fill="#FCFCFA" opacity="0.92"/>
+<text class="rel" x="389" y="107.2" text-anchor="middle">→ one write</text>
+</svg>

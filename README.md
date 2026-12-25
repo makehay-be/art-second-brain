@@ -1,25 +1,46 @@
 # ART second brain
 
-A modular Obsidian second brain for **SAFe Product Owners and System Architects**, delivered as Claude Code plugins.
+A modular Obsidian second brain for **SAFe Product Owners and System Architects**, delivered as plugins for **Claude Code and GitHub Copilot**.
 
 Start with nothing but a clean vault structure. Add a role, a journal, meeting processing, time tracking, connectors to your backlog and wiki tools, or an always-on server **only when you want them**. Every integration also works by hand: no connector is ever required.
 
+New to the suite? Follow the [how-to guide](docs/how-to.md), from installing to a normal week, in either assistant.
+
 ## Install
+
+The suite runs in **Claude Code** and in **GitHub Copilot**, from the same source. Pick yours. Always start with `asb-core`, then add your role and only the modules you want:
+
+`asb-core`, `asb-role-architect`, `asb-role-po`, `asb-journal`, `asb-meetings`, `asb-time` (needs `asb-journal`), `asb-pi-cadence`, `asb-ledger`, `asb-connector-calendar`, `asb-connector-confluence`, `asb-connector-ado`
+
+### Claude Code
+
+In a terminal, inside your vault folder:
 
 ```sh
 claude plugin marketplace add makehay-be/art-second-brain
-claude plugin install asb-core@art-second-brain --scope local        # run inside your vault folder
-claude plugin install asb-role-architect@art-second-brain --scope local   # and/or
-claude plugin install asb-role-po@art-second-brain --scope local
-claude plugin install asb-journal@art-second-brain --scope local          # optional
-claude plugin install asb-meetings@art-second-brain --scope local         # optional
-claude plugin install asb-time@art-second-brain --scope local             # optional, needs asb-journal
-claude plugin install asb-connector-calendar@art-second-brain --scope local   # optional
-claude plugin install asb-connector-confluence@art-second-brain --scope local # optional
-claude plugin install asb-connector-ado@art-second-brain --scope local        # optional
+claude plugin install asb-core@art-second-brain --scope local
+claude plugin install asb-role-po@art-second-brain --scope local   # and so on, one line per plugin
 ```
 
-Then, in a Claude Code session in your vault folder:
+`--scope local` keeps the skills active in this vault only. The role plugins depend on `asb-core` and install it automatically.
+
+### GitHub Copilot
+
+**In VS Code**, clone the repository, run *Install Plugin from Source* from the command palette and choose a folder under `plugins/`, one per plugin. In the chat, choose **Copilot** (not Local) and **Interactive**. VS Code keeps its own copy of a plugin, so after an update you install it again.
+
+**In Copilot CLI:**
+
+```sh
+copilot plugin marketplace add makehay-be/art-second-brain
+copilot plugin install asb-core@art-second-brain
+copilot plugin install asb-role-po@art-second-brain   # and so on, one line per plugin
+```
+
+Copilot does not install dependencies: install `asb-core` yourself, it holds the guard on the Obsidian CLI. VS Code also shows the plugins installed with Copilot CLI, and can add this repository as a plugin marketplace itself (setting `chat.plugins.marketplaces`, experimental, not tried).
+
+### Set up
+
+Then, in a chat of your assistant with your vault folder open:
 
 ```
 /asb-core:setup
@@ -28,35 +49,27 @@ Then, in a Claude Code session in your vault folder:
 /asb-journal:setup            # if you want daily and weekly notes
 /asb-meetings:setup           # if you want to process meeting notes
 /asb-time:setup               # if you want to book time, after the journal
+/asb-pi-cadence:setup         # if you want PIs and iterations on a calendar
+/asb-ledger:setup             # if you report time per cost account
 /asb-connector-calendar:setup # if you want your meetings from the calendar
 /asb-connector-confluence:setup  # if your wiki is Confluence
 /asb-connector-ado:setup      # if your backlog lives in Azure DevOps
 ```
 
-`--scope local` keeps the skills active in this vault only. The role plugins depend on `asb-core` and install it automatically.
+Other commands: Claude Code takes the full name (`/asb-journal:daily`). In Copilot a skill with a unique name is just `/daily`; `setup` and `fetch` keep the plugin name.
 
-## GitHub Copilot
-
-VS Code shows the plugins you install with GitHub Copilot CLI, and can also add `makehay-be/art-second-brain` as a plugin marketplace itself (setting `chat.plugins.marketplaces`, experimental). The same marketplace installs in Copilot CLI. Install `asb-core` yourself: Copilot does not install dependencies, and the guard on the Obsidian CLI is part of `asb-core`.
-
-```sh
-copilot plugin marketplace add makehay-be/art-second-brain
-copilot plugin install asb-core@art-second-brain
-copilot plugin install asb-journal@art-second-brain   # and any other module
-```
-
-A skill with a unique name is `/daily`; a shared name needs its plugin, such as `/asb-core:setup`.
+### What was tried where
 
 | Tool | State |
 |---|---|
-| Claude Code | supported |
+| Claude Code | supported; tried on macOS, automated tests on Linux |
+| VS Code (agent mode) | Copilot harness tried on macOS with the core and journal plugins, and the calendar and backlog guards (stand-ins); the other modules not yet |
 | Copilot CLI | install, skill loading and the guards are checked automatically; no trial run with a real model yet |
-| VS Code (agent mode) | Copilot harness tried on macOS with the core, journal and calendar plugins (stand-in calendar); the other modules not yet |
-| Other editors, Copilot cloud agent | not tried |
+| Windows, other editors, Copilot cloud agent | not tried |
 
-In Copilot's Autopilot, or with permissions that approve by themselves, nobody would be asked, so the connector guards refuse every write there; reading still works. Set the chat to Interactive with manual permissions to write. The guards read the mode from Copilot's session log, which is not a documented interface. VS Code's deprecated Local harness keeps no such log and was not tried: use the Copilot harness.
+No connector has been tried against a real service yet, in either assistant.
 
-A company setting that allows only managed hooks (`allowManagedHooksOnly`) switches the guards off in VS Code unless an administrator enables the plugin.
+A guard makes the assistant ask before a connector writes. In Copilot's Autopilot, or with permissions that approve by themselves, nobody would be asked, so the connector guards refuse every write there; reading still works. Set the chat to Interactive with manual permissions to write. The guards read the mode from Copilot's session log, which is not a documented interface. VS Code's deprecated Local harness keeps no such log and was not tried: use the Copilot harness. A company setting that allows only managed hooks (`allowManagedHooksOnly`) switches the guards off in VS Code unless an administrator enables the plugin.
 
 ## What you get
 
@@ -72,7 +85,7 @@ A company setting that allows only managed hooks (`allowManagedHooksOnly`) switc
 | `asb-ledger` | available | A tree of numbered accounts over the projects and areas, an account per booking, and guardrails in the time report. Skills: `setup`, `assign`, `overview`. |
 | `asb-connector-calendar` | available | The meetings of a day from an `.ics` file or a calendar connector into the daily note, free slots, and focus blocks after consent. Skills: `setup`, `day`, `focus`. |
 | `asb-connector-confluence` | available | A Confluence page as input for a note: pasted, exported, or read through your own connector. Publishes a note as a page after your yes, updates only pages it published, and can put the previous text back. Not yet tried against the real service. Skills: `setup`, `fetch`, `publish`. |
-| `asb-connector-ado` | available | Backlog items, iterations and capacity from Azure DevOps: pasted, exported as CSV, or read through your own connector. Creates a work item or adds a comment after your yes, and a hook makes Claude Code ask before any write tool of the server. Not yet tried against the real service. Skills: `setup`, `fetch`, `post`. |
+| `asb-connector-ado` | available | Backlog items, iterations and capacity from Azure DevOps: pasted, exported as CSV, or read through your own connector. Creates a work item or adds a comment after your yes, and a guard makes the assistant ask before any write tool of the server (in Copilot's Autopilot it refuses). Not yet tried against the real service. Skills: `setup`, `fetch`, `post`. |
 | `server` | planned | See [docs/modules.md](docs/modules.md). |
 
 With both roles, a **Shared** area appears for work that serves both, and for the tension between them.
@@ -131,7 +144,7 @@ None of this is available yet.
 
 ## Requirements
 
-- Claude Code with plugin support.
+- Claude Code with plugin support, or GitHub Copilot in VS Code or the CLI (see [what was tried](#what-was-tried-where)).
 - Python 3.10+ (standard library only).
 - Obsidian. Optional: Dataview (live lists in hub notes), Templater, the Obsidian CLI (moves that update backlinks). Recommended: [Folder Notes](https://github.com/LostPaul/obsidian-folder-notes), so a click on a folder opens its hub note.
 

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 388" width="480" height="388" role="img" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<title>Tuesday 5 January 2027, 7h00 booked</title>
+<rect x="0.0" y="0.0" width="480.0" height="388.0" rx="8" fill="#ffffff"/>
+<text x="14.0" y="28.0" font-size="17" fill="#222222" text-anchor="start" font-weight="600">Tuesday 5 January 2027</text>
+<text x="466.0" y="28.0" font-size="15" fill="#222222" text-anchor="end">7h00 booked</text>
+<line x1="32.0" y1="64" x2="32.0" y2="290" stroke="#dddddd"/>
+<text x="32.0" y="58.0" font-size="14" fill="#555555" text-anchor="middle">09:00</text>
+<line x1="84.0" y1="64" x2="84.0" y2="290" stroke="#dddddd"/>
+<text x="84.0" y="58.0" font-size="14" fill="#555555" text-anchor="middle">10:00</text>
+<line x1="136.0" y1="64" x2="136.0" y2="290" stroke="#dddddd"/>
+<text x="136.0" y="58.0" font-size="14" fill="#555555" text-anchor="middle">11:00</text>
+<line x1="188.0" y1="64" x2="188.0" y2="290" stroke="#dddddd"/>
+<text x="188.0" y="58.0" font-size="14" fill="#555555" text-anchor="middle">12:00</text>
+<line x1="240.0" y1="64" x2="240.0" y2="290" stroke="#dddddd"/>
+<text x="240.0" y="58.0" font-size="14" fill="#555555" text-anchor="middle">13:00</text>
+<line x1="292.0" y1="64" x2="292.0" y2="290" stroke="#dddddd"/>
+<text x="292.0" y="58.0" font-size="14" fill="#555555" text-anchor="middle">14:00</text>
+<line x1="344.0" y1="64" x2="344.0" y2="290" stroke="#dddddd"/>
+<text x="344.0" y="58.0" font-size="14" fill="#555555" text-anchor="middle">15:00</text>
+<line x1="396.0" y1="64" x2="396.0" y2="290" stroke="#dddddd"/>
+<text x="396.0" y="58.0" font-size="14" fill="#555555" text-anchor="middle">16:00</text>
+<line x1="448.0" y1="64" x2="448.0" y2="290" stroke="#dddddd"/>
+<text x="448.0" y="58.0" font-size="14" fill="#555555" text-anchor="middle">17:00</text>
+<rect x="14.0" y="71.0" width="117.2" height="19.0" rx="0" fill="#ffffff"/>
+<text x="14" y="85" font-size="15" font-weight="600" fill="#222222">Overhead<tspan dx="8" font-size="14" font-weight="400" fill="#555555">1h00</tspan></text>
+<rect x="33.0" y="92.0" width="24.0" height="28.0" rx="4" fill="#7a5c2e"/>
+<rect x="423.0" y="92.0" width="24.0" height="28.0" rx="4" fill="#7a5c2e"/>
+<rect x="14.0" y="127.0" width="224.9" height="19.0" rx="0" fill="#ffffff"/>
+<text x="14" y="141" font-size="15" font-weight="600" fill="#222222">PRJ-Webshop-checkout<tspan dx="8" font-size="14" font-weight="400" fill="#555555">2h30</tspan></text>
+<rect x="59.0" y="148.0" width="128.0" height="28.0" rx="4" fill="#3b6fa0"/>
+<rect x="14.0" y="183.0" width="159.8" height="19.0" rx="0" fill="#ffffff"/>
+<text x="14" y="197" font-size="15" font-weight="600" fill="#222222">Product-Owner<tspan dx="8" font-size="14" font-weight="400" fill="#555555">1h30</tspan></text>
+<rect x="241.0" y="204.0" width="76.0" height="28.0" rx="4" fill="#b4540a"/>
+<rect x="14.0" y="239.0" width="187.7" height="19.0" rx="0" fill="#ffffff"/>
+<text x="14" y="253" font-size="15" font-weight="600" fill="#222222">PRJ-Data-platform<tspan dx="8" font-size="14" font-weight="400" fill="#555555">2h00</tspan></text>
+<rect x="319.0" y="260.0" width="102.0" height="28.0" rx="4" fill="#5a5a9e"/>
+<text x="14.0" y="317.0" font-size="14" fill="#555555" text-anchor="start">09:00-09:30 Daily stand-up · 09:30-12:00 Payment flow design</text>
+<text x="14.0" y="336.0" font-size="14" fill="#555555" text-anchor="start">13:00-14:30 Backlog refinement</text>
+<text x="14.0" y="355.0" font-size="14" fill="#555555" text-anchor="start">14:30-16:30 Event schema review</text>
+<text x="14.0" y="374.0" font-size="14" fill="#555555" text-anchor="start">16:30-17:00 Mail and admin</text>
+</svg>
