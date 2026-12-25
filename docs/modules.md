@@ -1,11 +1,12 @@
 # Planned modules
 
-`journal`, `meetings`, `time`, `pi-cadence`, `ledger`, `connector-calendar` and `connector-ado` are available as `asb-journal`, `asb-meetings`, `asb-time`, `asb-pi-cadence`, `asb-ledger`, `asb-connector-calendar` and `asb-connector-ado`. None of the modules below exists yet as a plugin. They are listed in the order they are expected to arrive. Each one is optional, and the minimal vault never needs any of them.
+`journal`, `meetings`, `time`, `pi-cadence`, `ledger`, `connector-calendar`, `connector-confluence` and `connector-ado` are available as `asb-journal`, `asb-meetings`, `asb-time`, `asb-pi-cadence`, `asb-ledger`, `asb-connector-calendar`, `asb-connector-confluence` and `asb-connector-ado`. None of the modules below exists yet as a plugin. They are listed in the order they are expected to arrive. Each one is optional, and the minimal vault never needs any of them.
 
 | Module | Depends on | What it adds | Levels |
 |---|---|---|---|
-| `connector-confluence` | core | Wiki pages as input for notes, and guarded publishing with preview, apply and revert. | 0 paste · 1 HTML/PDF export · 2 API read · 3 preview/apply/revert |
 | `server` | core | For an always-on machine: a git safety net that commits the vault every quarter hour, webhook receivers, folder watchers, scheduled runs of other skills, a local page server. | enables level 4 |
+
+Still open for `asb-connector-confluence`: a trial against the real service, and images and attachments.
 
 Still open for `asb-connector-ado`: a trial against the real service, and filling PI hubs from iterations.
 

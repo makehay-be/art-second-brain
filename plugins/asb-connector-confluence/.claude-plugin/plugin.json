@@ -1,0 +1,20 @@
+{
+  "name": "asb-connector-confluence",
+  "displayName": "ART second brain: Confluence connector",
+  "version": "0.1.1",
+  "description": "A Confluence page as input for a note, pasted, exported or read through your own connector, and guarded publishing of a note as a page, with preview and revert. Skills: setup, fetch, publish.",
+  "author": {
+    "name": "Make Hay"
+  },
+  "repository": "https://github.com/makehay-be/art-second-brain",
+  "license": "GPL-3.0-or-later",
+  "keywords": [
+    "obsidian",
+    "safe",
+    "confluence",
+    "wiki"
+  ],
+  "dependencies": [
+    "asb-core"
+  ]
+}
