@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*__(wit|work|wiki|repo|pipelines|testplan|test|advsec|enterprise_live_migration)(_.*)?$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guard_ado_writes.py\""
+          }
+        ]
+      }
+    ]
+  }
+}
