@@ -296,6 +296,8 @@ def read_ics(paths: list[Path], day: dt.date, local) -> tuple[list[dict], list[s
                 return raw[name][0][1] if name in raw else default
 
             title = clean(unescape(one("SUMMARY"))) or "(no title)"
+            private = one("CLASS").upper() in ("PRIVATE", "CONFIDENTIAL")
+            label = "(private)" if private else f"'{title}'"
             try:
                 start = parse_time(*raw["DTSTART"][0], unknown)
                 if "DTEND" in raw:
@@ -306,12 +308,12 @@ def read_ics(paths: list[Path], day: dt.date, local) -> tuple[list[dict], list[s
                     length = dt.timedelta(days=0 if isinstance(start, dt.datetime) else 1)
                 recurrence = parse_time(*raw["RECURRENCE-ID"][0], unknown) if "RECURRENCE-ID" in raw else None
             except (KeyError, ValueError, TypeError):
-                problems.append(f"'{title}' has no readable start or end")
+                problems.append(f"{label} has no readable start or end")
                 continue
             uid = one("UID") or f"{title} {one('DTSTART')}"
             event = {
                 "uid": uid, "title": title, "start": start, "length": length,
-                "private": one("CLASS").upper() in ("PRIVATE", "CONFIDENTIAL"),
+                "private": private,
                 "busy": one("TRANSP").upper() != "TRANSPARENT",
                 "cancelled": one("STATUS").upper() == "CANCELLED",
                 "attendees": [n for p, v in raw.get("ATTENDEE", [])
@@ -338,7 +340,8 @@ def read_ics(paths: list[Path], day: dt.date, local) -> tuple[list[dict], list[s
             for params, value in raw.get("RDATE", []):
                 starts += [parse_time(params, v.split("/")[0], unknown) for v in value.split(",")]
         except (ValueError, TypeError, OverflowError) as e:
-            problems.append(f"'{event['title']}' repeats in a way this script cannot expand ({e})")
+            name = "(private)" if event["private"] else f"'{event['title']}'"
+            problems.append(f"{name} repeats in a way this script cannot expand ({e})")
             continue
         for moment in starts:
             key = (event["uid"], key_of(moment))
@@ -564,7 +567,9 @@ def main(argv: list[str]) -> int:
             js = a.json if a.json is None or str(a.json) == "-" else vault / a.json
             data, rows = day_view(vault, cfg, a.date, ics, js)
             if a.cmd == "day":
-                out = data
+                # What a private event is about stays out of the conversation.
+                out = {**data, "events": [{**e, "title": "(private)", "attendees": []} if e["private"] else e
+                                          for e in data["events"]]}
             else:
                 only = {int(n) for n in a.only.split(",")} if a.only else None
                 out = {**add(vault, cfg, a.date, rows, only, a.write), "problems": data["problems"]}

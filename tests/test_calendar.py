@@ -144,6 +144,13 @@ class DayTests(unittest.TestCase):
         self.assertEqual([(s["start"], s["end"]) for s in view["free"]],
                          [("09:00", "10:00"), ("11:00", "12:00"), ("13:00", "14:00"), ("15:00", "17:00")])
 
+    def test_private_titles_are_not_printed(self):
+        out = self.cli("day", "--date", MONDAY, "--json", "events.json").stdout
+        self.assertNotIn("Doctor", out)
+        self.assertEqual(json.loads(out)["events"][2]["title"], "(private)")
+        r = self.cli("add", "--date", MONDAY, "--json", "events.json", "--only", "3")
+        self.assertEqual(json.loads(r.stdout)["added"], ["### 12:00 Doctor"])
+
     def test_add(self):
         r = self.cli("add", "--date", MONDAY, "--json", "events.json")
         self.assertEqual(r.returncode, 0, r.stderr)
