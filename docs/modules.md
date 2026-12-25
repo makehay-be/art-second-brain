@@ -1,10 +1,9 @@
 # Planned modules
 
-`journal`, `meetings`, `time` and `pi-cadence` are available as `asb-journal`, `asb-meetings`, `asb-time` and `asb-pi-cadence`. None of the modules below exists yet as a plugin. They are listed in the order they are expected to arrive. Each one is optional, and the minimal vault never needs any of them.
+`journal`, `meetings`, `time`, `pi-cadence` and `ledger` are available as `asb-journal`, `asb-meetings`, `asb-time`, `asb-pi-cadence` and `asb-ledger`. None of the modules below exists yet as a plugin. They are listed in the order they are expected to arrive. Each one is optional, and the minimal vault never needs any of them.
 
 | Module | Depends on | What it adds | Levels |
 |---|---|---|---|
-| `ledger` | core | A numbered account tree overlaid on the areas, and a `ledger` field linking knowledge to accounts. Codes, colours, leave code and guardrails come from `Kit-Config.md`. | — |
 | `connector-ado` | core | Backlog items, sprints and capacity from Azure DevOps for the role skills. Writes go through a guard that requires an audit line and consent. | 0 paste · 1 CSV export · 2 MCP read · 3 guarded write |
 | `connector-confluence` | core | Wiki pages as input for notes, and guarded publishing with preview, apply and revert. | 0 paste · 1 HTML/PDF export · 2 API read · 3 preview/apply/revert |
 | `connector-calendar` | core | Meetings of the day into the journal, free slots, focus blocks. | 0 type · 1 .ics drop · 2 calendar read · 3 focus-block write |
@@ -14,4 +13,6 @@ Still open for `asb-meetings`, which covers levels 0 (paste), 1 (file-drop) and 
 
 Still open for `asb-pi-cadence`: reading the PI and iteration dates from a backlog tool (needs a connector).
 
-Still open for `asb-time`: accounts once `ledger` exists, and reading from (level 2) or writing to (level 3) a timesheet tool.
+Still open for `asb-ledger`: importing the account tree, colours and a picture per account.
+
+Still open for `asb-time`: reading from (level 2) or writing to (level 3) a timesheet tool.

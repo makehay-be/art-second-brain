@@ -1,7 +1,7 @@
 {
   "name": "asb-core",
   "displayName": "ART second brain: core",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "description": "Minimal Obsidian vault for SAFe roles: PARA folders, hub notes, conventions, templates and the kit configuration that every other module reads. Needs no Obsidian community plugins.",
   "author": {
     "name": "Make Hay"

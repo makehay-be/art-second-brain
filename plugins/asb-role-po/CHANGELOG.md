@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2026-12-25)
+
+- Updated shared scripts.
+
 ## 0.2.0 (2026-12-24)
 
 - With the pi-cadence module, `pi-objectives` writes the objectives and the result of a PI in the folder of that PI, and extends its note.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.9 (2026-12-25)
+
+- Updated shared scripts.
+
 ## 0.1.8 (2026-12-24)
 
 - Updated shared scripts.

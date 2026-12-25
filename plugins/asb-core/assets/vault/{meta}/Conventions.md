@@ -46,6 +46,9 @@
 <!--if:module-meetings-->
 | `date` | for meeting notes | `YYYY-MM-DD`, the day of the meeting | meeting overview |
 <!--endif:module-meetings-->
+<!--if:module-ledger-->
+| `ledger` | optional, on projects and areas | an account number | accounts; see [[Ledger]] |
+<!--endif:module-ledger-->
 <!--if:module-time-->
 | `for` / `item` / `about` | inline, on booking lines in the daily note | link to a project or area / work item / link to a meeting heading or note | time report; see [[Time-plan]] |
 <!--endif:module-time-->
