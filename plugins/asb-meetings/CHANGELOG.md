@@ -5,6 +5,15 @@
 - `process` can take a meeting from your own meeting-notes connector (level 2, read-only). Pasting and files work as before.
 - `setup` offers level 2 when the session has such a connector.
 
+## 0.1.9 (2026-12-25)
+
+- `process` fills a meeting heading that the calendar connector put in the daily note.
+- Updated shared files (calendar connector).
+
+## 0.1.8 (2026-12-25)
+
+- Updated shared scripts: switching a module or role on also sets `updated` in Kit-Config.
+
 ## 0.1.7 (2026-12-25)
 
 - Updated shared scripts.
