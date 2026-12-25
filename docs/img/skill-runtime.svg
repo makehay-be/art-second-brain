@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1665 465" width="1665" height="465" role="img" aria-labelledby="t d">
 <title id="t">ART second brain: what happens when you run a skill</title>
-<desc id="d">One skill run: Claude Code hosts the plugin, the skill reads Kit-Config.md through kit_contract.py before it touches the vault, scaffold.py only creates missing files, and the guard hook screens Obsidian CLI calls; connectors are optional.</desc>
+<desc id="d">One skill run: the assistant (Claude Code or GitHub Copilot) hosts the plugin, the skill reads Kit-Config.md through kit_contract.py before it touches the vault, scaffold.py only creates missing files, and the guard hook screens Obsidian CLI calls; connectors are optional.</desc>
 <style>
   text{font-family:ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;}
   .hdr{fill:#1A1A1A;font-size:12px;font-weight:700;}
@@ -36,7 +36,7 @@
 <text class="lbl" x="1362" y="209.5">Architect</text>
 <rect x="375" y="42" width="694" height="314" rx="2" fill="#C9E7B7" stroke="#5F8F4B" stroke-width="1.3"/>
 <g fill="none" stroke="#1A1A1A" stroke-width="1.15"><circle cx="1059.7" cy="53.8" r="4.2"/><circle cx="1057" cy="56.8" r="4.2" fill="#C9E7B7"/></g>
-<text class="hdr" x="388" y="63.5">Claude Code</text>
+<text class="hdr" x="388" y="63.5">Claude Code or GitHub Copilot</text>
 <rect x="388" y="72" width="668" height="271" rx="2" fill="#B5FFFF" stroke="#3D9797" stroke-width="1.3"/>
 <g fill="none" stroke="#1A1A1A" stroke-width="1.15"><rect x="1041" y="80" width="11" height="11"/><rect x="1038" y="82" width="5" height="3"/><rect x="1038" y="86.5" width="5" height="3"/></g>
 <text class="hdr" x="401" y="93.5">asb plugin (installed copy)</text>
