@@ -35,6 +35,29 @@ Then, in a Claude Code session in your vault folder:
 
 `--scope local` keeps the skills active in this vault only. The role plugins depend on `asb-core` and install it automatically.
 
+## GitHub Copilot
+
+VS Code shows the plugins you install with GitHub Copilot CLI, and can also add `makehay-be/art-second-brain` as a plugin marketplace itself (setting `chat.plugins.marketplaces`, experimental). The same marketplace installs in Copilot CLI. Install `asb-core` yourself: Copilot does not install dependencies, and the guard on the Obsidian CLI is part of `asb-core`.
+
+```sh
+copilot plugin marketplace add makehay-be/art-second-brain
+copilot plugin install asb-core@art-second-brain
+copilot plugin install asb-journal@art-second-brain   # and any other module
+```
+
+A skill with a unique name is `/daily`; a shared name needs its plugin, such as `/asb-core:setup`.
+
+| Tool | State |
+|---|---|
+| Claude Code | supported |
+| Copilot CLI | install, skill loading and the guards are checked automatically; no trial run with a real model yet |
+| VS Code (agent mode) | Copilot harness tried on macOS with the core, journal and calendar plugins (stand-in calendar); the other modules not yet |
+| Other editors, Copilot cloud agent | not tried |
+
+In Copilot's Autopilot, or with permissions that approve by themselves, nobody would be asked, so the connector guards refuse every write there; reading still works. Set the chat to Interactive with manual permissions to write. The guards read the mode from Copilot's session log, which is not a documented interface. VS Code's deprecated Local harness keeps no such log and was not tried: use the Copilot harness.
+
+A company setting that allows only managed hooks (`allowManagedHooksOnly`) switches the guards off in VS Code unless an administrator enables the plugin.
+
 ## What you get
 
 | Plugin | Status | Gives you |
@@ -43,7 +66,7 @@ Then, in a Claude Code session in your vault folder:
 | `asb-role-architect` | available | Architect area branch, ADR and NFR catalogue folders, a note that explains RCDA, ADR/NFR/enabler templates. Skills: `setup`, `adr`, `nfr`, `rcda`. |
 | `asb-role-po` | available | Product Owner area branch, ART-working folder, PI objective and backlog snapshot templates. Skills: `setup`, `backlog-note`, `pi-objectives`. |
 | `asb-journal` | available | Daily and weekly notes, seven markers (action, candidate, waiting-for, decision, question, risk, fact with subtypes) and open-point codes. Skills: `setup`, `daily`, `weekly`, `sweep`. |
-| `asb-meetings` | available | Turns pasted notes or a dropped transcript (text, Markdown, VTT, SRT, PDF) into a summary, decisions, actions, questions and risks. Skills: `setup`, `process`. |
+| `asb-meetings` | available | Turns pasted notes, a dropped transcript (text, Markdown, VTT, SRT, PDF) or a meeting from your own note tool (read-only) into a summary, decisions, actions, questions and risks. Skills: `setup`, `process`. |
 | `asb-time` | available | Time bookings in the daily note on projects and areas, day totals, planned versus actual, pictures of a day and a week, and an export block for a timesheet tool. Skills: `setup`, `book`, `report`, `show`. |
 | `asb-pi-cadence` | available | The calendar of Program Increments and iterations: one note per PI, where the train is today, and time reports per PI or iteration. Skills: `setup`, `new-pi`, `status`. |
 | `asb-ledger` | available | A tree of numbered accounts over the projects and areas, an account per booking, and guardrails in the time report. Skills: `setup`, `assign`, `overview`. |

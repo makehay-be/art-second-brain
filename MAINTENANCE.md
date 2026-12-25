@@ -28,7 +28,7 @@ The names to block (organisations, people, internal tools) would leak if they we
 
 ## Checks
 
-`python3 scripts/check.py` runs lint-leaks, the twin check, the unit tests, the OpenSpec validation and the plugin validation. It runs in two places:
+`python3 scripts/check.py` runs lint-leaks, the twin check, the unit tests, the OpenSpec validation, the plugin validation and `scripts/copilot-check.py` (install, skills and guards in GitHub Copilot CLI, with a scripted model; needs `npm install -g @github/copilot`). It runs in two places:
 
 - **pre-push hook**: before every push, on your own machine. It works when CI does not, but only in a clone where the hooks are enabled. A check whose tool (`claude`, `openspec`) is not installed is skipped and reported.
 - **CI**: once per change to a pull request and once per push to `main`. There a missing tool is a failure. The tool versions are pinned in `.github/workflows/ci.yml`.
@@ -44,6 +44,14 @@ The pre-commit hook runs only the two fast checks, lint-leaks and twins.
 ## Try a change before merging it
 
 The marketplace serves `main`, so test a branch from a clone of your own: check out the branch, then start Claude Code in the test vault with `claude --plugin-dir <clone>/plugins/<name>` (repeat the flag for more plugins). For that session it replaces the installed plugin of the same name.
+
+## Trial run
+
+`python3 scripts/trial.py` runs the skills headless in freshly built test vaults and checks the files: at every consent question nothing may have changed, and after the yes the expected notes and links must be there. Run it on a branch before opening its pull request, then look at the notes in Obsidian and read the answers for wording; neither is checked.
+
+It needs a signed-in `claude` command and uses your Claude usage, so it is not part of `check.py` or CI. `-k <text>` picks scenarios, `--dry-run` only builds the vaults, `--plugins <dir>` tests another clone. Vaults, one transcript per prompt and `report.md` end up in the folder the script names. The sessions may run `python3` without asking. Started from inside a Remote Control session, add `--permission-mode auto`.
+
+A change in behaviour adds or updates a scenario in `tests/trial/scenarios.py`. Model answers vary: run a failed scenario again (`-k`) before treating it as a bug.
 
 ## Release
 
@@ -67,4 +75,4 @@ New modules are specified with [OpenSpec](https://github.com/Fission-AI/OpenSpec
 2. Add it to `.claude-plugin/marketplace.json`; run `scripts/build.py` to get the twins.
 3. Add the module name to `AVAILABLE_MODULES` in `shared/scripts/kit_contract.py`, and its setup skill runs `kit_contract.py enable --module <name>`. New `type` values go in `MODULE_VALUES`, never in `LOGICAL_VALUES`: that would break existing configurations.
 4. Every skill starts with Stage 0 (`kit_contract.py check --module <name>`), and honours the integration levels in `references/workflow.md`.
-5. Add a fixture combination to `tests/test_kit.py`.
+5. Add a fixture combination to `tests/test_kit.py`, and scenarios to `tests/trial/scenarios.py`.
