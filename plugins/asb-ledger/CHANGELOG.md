@@ -1,0 +1,9 @@
+# Changelog
+
+## 0.1.1 (2026-12-25)
+
+- Shared scripts: the Confluence connector is a known module, with the write rule and the write log of the connectors.
+
+## 0.1.0 (2026-12-25)
+
+- First version: `setup`, `assign` and `overview`.

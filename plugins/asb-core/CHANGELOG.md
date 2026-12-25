@@ -1,8 +1,18 @@
 # Changelog
 
-## 0.2.10 (2026-12-25)
+## 0.2.12 (2026-12-25)
 
-- Shared code of the connectors added; no change in behaviour.
+- Shared scripts: the Confluence connector is a known module, with the write rule and the write log of the connectors.
+
+## 0.2.11 (2026-12-25)
+
+- The `ledger` field in the conventions, with the ledger module.
+- Updated shared scripts.
+
+## 0.2.10 (2026-12-24)
+
+- Naming row for the PI note in the conventions, with the pi-cadence module.
+- Updated shared scripts.
 
 ## 0.2.9 (2026-12-24)
 

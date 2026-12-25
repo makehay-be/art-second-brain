@@ -1,8 +1,16 @@
 # Changelog
 
-## 0.3.1 (2026-12-25)
+## 0.5.1 (2026-12-25)
 
-- Shared code of the connectors added; no change in behaviour.
+- Shared scripts: the Confluence connector is a known module, with the write rule and the write log of the connectors.
+
+## 0.5.0 (2026-12-25)
+
+- With the ledger module, a booking carries its account (`[ledger:: …]`), the report gets a table per account with guardrails, and the export a last column.
+
+## 0.4.0 (2026-12-24)
+
+- With the pi-cadence module, `report` and the export take a PI or an iteration as their period (`--pi`, `--iteration`).
 
 ## 0.3.0 (2026-12-24)
 
