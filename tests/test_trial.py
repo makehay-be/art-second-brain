@@ -6,6 +6,7 @@ import io
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -68,6 +69,23 @@ class TrialTests(unittest.TestCase):
         code, text = run("capture", {}, mode="default")
         self.assertEqual(code, 1, text)
         self.assertIn("permission mode 'default'", text)
+
+    def test_output_announces_first_and_ends_each_line_with_the_result(self):
+        class Terminal(io.StringIO):
+            def isatty(self):
+                return True
+
+        step = SimpleNamespace(prompt="/asb-core:capture a thought")
+        chosen = [SimpleNamespace(name="capture", steps=[step])]
+        out = Terminal()
+        progress = trial.Progress(chosen, out)
+        progress.announce(chosen, 4)
+        progress.step("capture", 1, 1)
+        progress.finish({"name": "capture", "state": "ok"})
+        progress.close()
+        text = out.getvalue()
+        self.assertLess(text.index("/asb-core:capture"), text.index("Running (step): capture 1/1"))
+        self.assertRegex(text, r"\[1/1\] capture \.+ OK\n")
 
 
 if __name__ == "__main__":

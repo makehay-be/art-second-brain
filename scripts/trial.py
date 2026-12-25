@@ -23,16 +23,19 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCENARIOS = ROOT / "tests" / "trial" / "scenarios.py"
+SKILL = re.compile(r"/asb-[\w-]+:[\w-]+")
 TOOLS = "Bash(python3:*),Bash(ls:*),Bash(command -v:*),Bash(date:*),Bash(cat:*),Read,Glob,Grep,Skill"
 
 
@@ -159,6 +162,70 @@ def ask(prompt: str, session: str, vault: Path, plugin_dirs: list[Path], a) -> d
     return turn
 
 
+class Progress:
+    """What runs, printed up front; one line per finished scenario; in a terminal, a live status line."""
+
+    def __init__(self, chosen: list, out=None):
+        self.out = out or sys.stdout
+        self.total, self.done, self.running = len(chosen), 0, {}
+        self.width = max(len(s.name) for s in chosen) + 3
+        self.start, self.lock, self.stop = time.monotonic(), threading.Lock(), threading.Event()
+        self.live = self.out.isatty()
+        self.thread = threading.Thread(target=self._tick, daemon=True)
+
+    def announce(self, chosen: list, jobs: int) -> None:
+        print(f"Trial run: {self.total} scenarios, {min(jobs, self.total)} side by side.\n", file=self.out)
+        for s in chosen:
+            skills = dict.fromkeys(m for step in s.steps for m in SKILL.findall(step.prompt))
+            print(f"  {s.name:{self.width}}{', '.join(skills)}", file=self.out)
+        print(file=self.out, flush=True)
+        if self.live:
+            self.thread.start()
+
+    def step(self, name: str, number: int, total: int) -> None:
+        with self.lock:
+            self.running[name] = f"{number}/{total}"
+            self._status()
+
+    def finish(self, row: dict) -> None:
+        with self.lock:
+            self.running.pop(row["name"], None)
+            self.done += 1
+            count = f"[{self.done:>{len(str(self.total))}}/{self.total}]"
+            state = "OK" if row["state"] == "ok" else row["state"].upper()
+            self._clear()
+            print(f"{count} {row['name'] + ' ':.<{self.width}} {state}", file=self.out, flush=True)
+            self._status()
+
+    def close(self) -> None:
+        self.stop.set()
+        if self.thread.is_alive():
+            self.thread.join()
+        with self.lock:
+            self._clear()
+            self.out.flush()
+
+    def _clear(self) -> None:
+        if self.live:
+            self.out.write("\r\x1b[2K")
+
+    def _status(self) -> None:
+        if not self.live or not self.running or self.stop.is_set():
+            return
+        seconds = int(time.monotonic() - self.start)
+        filled = 20 * self.done // self.total
+        line = (f"{'#' * filled}{'-' * (20 - filled)} {self.done}/{self.total} done, {seconds // 60}:{seconds % 60:02d}. "
+                "Running (step): " + ", ".join(f"{n} {p}" for n, p in self.running.items()))
+        self._clear()
+        self.out.write(line[:shutil.get_terminal_size().columns - 1])
+        self.out.flush()
+
+    def _tick(self) -> None:
+        while not self.stop.wait(1):
+            with self.lock:
+                self._status()
+
+
 def run_scenario(scenario, a) -> dict:
     row = {"name": scenario.name, "state": "ok", "problems": [], "warnings": [], "cost": 0.0}
     missing = [p for p in scenario.plugins if not (a.plugins / p).is_dir()]
@@ -178,6 +245,7 @@ def run_scenario(scenario, a) -> dict:
             before = snapshot(vault)
             if step.new_session:
                 session = ""
+            a.progress.step(scenario.name, number, len(scenario.steps))
             turn = ask(step.prompt, session, vault, plugin_dirs, a)
             after = snapshot(vault)
             done = changes(before, after)
@@ -261,13 +329,19 @@ def main(argv: list[str]) -> int:
 
     a.blocked = threading.Event()
 
+    a.progress = Progress(chosen)
+
     def run(scenario) -> dict:
         row = run_scenario(scenario, a)
-        print(f"{row['state']:8}{row['name']}", flush=True)
+        a.progress.finish(row)
         return row
 
-    with ThreadPoolExecutor(max_workers=max(a.jobs, 1)) as pool:
-        rows = list(pool.map(run, chosen))
+    a.progress.announce(chosen, max(a.jobs, 1))
+    try:
+        with ThreadPoolExecutor(max_workers=max(a.jobs, 1)) as pool:
+            rows = list(pool.map(run, chosen))
+    finally:
+        a.progress.close()
     text = report(rows, a)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "report.md").write_text(text, encoding="utf-8")
