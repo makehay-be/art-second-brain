@@ -186,6 +186,37 @@ def _with_table(text: str, cfg: kc.Config, rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _hub(vault: Path, cfg: kc.Config) -> Path:
+    return vault / cfg.folders["areas"] / AREA / f"{AREA}.md"
+
+
+def _unlisted(vault: Path, cfg: kc.Config, names: list[str]) -> list[str]:
+    """The PIs without a link in the PI area note."""
+    hub = _hub(vault, cfg)
+    if not hub.is_file():
+        return []
+    text = hub.read_text(encoding="utf-8")
+    return [n for n in names if not re.search(rf"\[\[{re.escape(n)}(\\?\||\]\])", text)]
+
+
+def _list_in_hub(vault: Path, cfg: kc.Config, names: list[str]) -> None:
+    """Adds a link per PI under `## Program Increments` of the PI area note."""
+    if not names:
+        return
+    lines = _hub(vault, cfg).read_text(encoding="utf-8").split("\n")
+    new = [f"- [[{n}]]" for n in names]
+    at = next((i for i, line in enumerate(lines) if line.strip().lower() == "## program increments"), None)
+    if at is None:
+        while lines and not lines[-1].strip():
+            lines.pop()
+        lines += ["", "## Program Increments", "", *new, ""]
+    else:
+        end = next((i for i in range(at + 1, len(lines)) if HEADING_RE.match(lines[i])), len(lines))
+        last = max((i for i in range(at, end) if lines[i].strip()), default=at)
+        lines[last + 1:last + 1] = new if last > at else ["", *new]
+    _hub(vault, cfg).write_text("\n".join(lines), encoding="utf-8")
+
+
 def _public(rows: list[dict]) -> list[dict]:
     return [{**r, "start": r["start"].isoformat(), "end": r["end"].isoformat()} for r in rows]
 
@@ -217,10 +248,14 @@ def add(vault: Path, cfg: kc.Config, name: str, start: dt.date, count: int, week
         "without_calendar": [n for n in without_calendar(vault, cfg, pis) if n != name],
         "problems": problems,
     }
+    # every PI that the area note does not link yet, oldest first, so that a new PI also repairs the list
+    known = sorted([(p["start"], p["name"]) for p in pis if p["name"] != name] + [(first, name)])
+    result["hub_links"] = _unlisted(vault, cfg, [n for _, n in known])
     if write:
         new = _with_table(_new_note(vault, cfg, name) if text is None else text, cfg, rows)
         note.parent.mkdir(parents=True, exist_ok=True)
         note.write_text(new, encoding="utf-8")
+        _list_in_hub(vault, cfg, result["hub_links"])
     return result
 
 

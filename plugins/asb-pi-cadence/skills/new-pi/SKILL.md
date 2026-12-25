@@ -33,7 +33,7 @@ Add `--iterations N`, `--weeks N` or `--no-ip` as the user says. This writes not
 
 ## Step 3: pause
 
-Show the table of iterations (iteration, start, end), the note it goes in and whether it is new (`create`) or gets the table added (`extend`). Say that the last iteration is for Innovation and Planning (IP) when it is, and that dates can be changed now or later in the note, for example around holidays. Ask for consent.
+Show the table of iterations (iteration, start, end), the note it goes in and whether it is new (`create`) or gets the table added (`extend`). Name the links that the PI area note gets (`hub_links`), when there are any. Say that the last iteration is for Innovation and Planning (IP) when it is, and that dates can be changed now or later in the note, for example around holidays. Ask for consent.
 
 ## Step 4: write
 

@@ -751,6 +751,17 @@ class PiCadenceTests(unittest.TestCase):
         self.assertIn(f"updated: {dt.date.today().isoformat()}", text)
         self.assertEqual([p["name"] for p in pc.load(self.vault, self.cfg)[0]], ["PI-9"])
 
+    def test_area_note_links_every_pi(self):
+        hub = self.vault / "20_Areas" / "PI" / "PI.md"
+        self.add()
+        text = hub.read_text(encoding="utf-8")
+        self.assertIn("## Program Increments\n\n- [[PI-1]]\n", text)
+        hub.write_text(text.replace("- [[PI-1]]\n", ""), encoding="utf-8")
+        self.assertEqual(self.add("PI-2", dt.date(2027, 4, 5), write=False)["hub_links"], ["PI-1", "PI-2"])
+        self.add("PI-2", dt.date(2027, 4, 5))
+        self.add("PI-3", dt.date(2027, 7, 5))
+        self.assertIn("- [[PI-1]]\n- [[PI-2]]\n- [[PI-3]]\n", hub.read_text(encoding="utf-8"))
+
     def test_names_pis_without_a_calendar(self):
         folder = self.vault / "20_Areas" / "Product-Owner" / "ART-coordination" / "PI-9"
         folder.mkdir(parents=True)
