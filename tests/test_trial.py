@@ -17,6 +17,7 @@ SCENARIOS = trial.load_scenarios()
 # Writes what FILES says (relative path -> text) and answers like stream-json.
 FAKE = """#!{python}
 import json, pathlib
+print(json.dumps({{"type": "system", "subtype": "init", "permissionMode": {mode!r}}}))
 for rel, text in {files!r}.items():
     pathlib.Path(rel).write_text(text, encoding="utf-8")
 print(json.dumps({{"type": "assistant", "message": {{"content": [{{"type": "text", "text": "Done?"}}]}}}}))
@@ -24,10 +25,10 @@ print(json.dumps({{"type": "result", "session_id": "s1", "is_error": False, "per
 """
 
 
-def run(name: str, files: dict[str, str]) -> tuple[int, str]:
+def run(name: str, files: dict[str, str], mode: str = "acceptEdits") -> tuple[int, str]:
     tmp = Path(tempfile.mkdtemp())
     fake = tmp / "claude"
-    fake.write_text(FAKE.format(python=sys.executable, files=files), encoding="utf-8")
+    fake.write_text(FAKE.format(python=sys.executable, files=files, mode=mode), encoding="utf-8")
     fake.chmod(0o755)
     with contextlib.redirect_stdout(io.StringIO()):
         code = trial.main(["-k", name, "--claude", str(fake), "--out", str(tmp / "out")])
@@ -61,6 +62,12 @@ class TrialTests(unittest.TestCase):
         self.assertEqual(code, 1, text)
         self.assertIn("wrote before consent", text)
         self.assertIn("new 10_Projects/early.md", text)
+
+    @unittest.skipIf(sys.platform == "win32", "the stand-in is a script with a shebang line")
+    def test_another_permission_mode_stops_the_run(self):
+        code, text = run("capture", {}, mode="default")
+        self.assertEqual(code, 1, text)
+        self.assertIn("permission mode 'default'", text)
 
 
 if __name__ == "__main__":

@@ -27,12 +27,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCENARIOS = ROOT / "tests" / "trial" / "scenarios.py"
-TOOLS = "Bash(python3:*),Bash(ls:*),Bash(command -v:*),Bash(date:*),Read,Glob,Grep,Skill"
+TOOLS = "Bash(python3:*),Bash(ls:*),Bash(command -v:*),Bash(date:*),Bash(cat:*),Read,Glob,Grep,Skill"
 
 
 def load_scenarios(path: Path = SCENARIOS) -> list:
@@ -105,13 +106,16 @@ def build_vault(scenario, vault: Path, plugins: Path) -> None:
 
 def parse_stream(out: str) -> dict:
     """What one `claude -p --output-format stream-json` call said and did."""
-    turn = {"session": "", "text": [], "tools": [], "denied": [], "error": "no result line", "cost": 0.0}
+    turn = {"session": "", "text": [], "tools": [], "denied": [], "error": "no result line", "cost": 0.0,
+            "mode": ""}
     for line in out.splitlines():
         try:
             event = json.loads(line)
         except ValueError:
             continue
-        if event.get("type") == "assistant":
+        if event.get("type") == "system" and event.get("subtype") == "init":
+            turn["mode"] = event.get("permissionMode", "")
+        elif event.get("type") == "assistant":
             for block in event["message"]["content"]:
                 if block["type"] == "text":
                     turn["text"].append(block["text"])
@@ -145,6 +149,10 @@ def ask(prompt: str, session: str, vault: Path, plugin_dirs: list[Path], a) -> d
     except subprocess.TimeoutExpired:
         return {**parse_stream(""), "error": f"no answer within {a.timeout} seconds"}
     turn = parse_stream(r.stdout)
+    if turn["mode"] not in ("", "acceptEdits"):
+        a.blocked.set()
+        return {**turn, "error": f"the session started in permission mode '{turn['mode']}', not 'acceptEdits', so "
+                                 "its writes are refused. Run the script in a normal terminal."}
     if r.returncode and (not turn["error"] or turn["error"] == "no result line"):
         turn["error"] = (r.stderr or r.stdout).strip()[-500:] or f"exit code {r.returncode}"
     return turn
@@ -155,6 +163,8 @@ def run_scenario(scenario, a) -> dict:
     missing = [p for p in scenario.plugins if not (a.plugins / p).is_dir()]
     if missing:
         return {**row, "state": "skipped", "problems": [f"not in {a.plugins}: {', '.join(missing)}"]}
+    if a.blocked.is_set():
+        return {**row, "state": "skipped", "problems": ["not started: sessions cannot write here"]}
     folder = a.out / scenario.name
     vault = folder / "vault"
     try:
@@ -246,6 +256,8 @@ def main(argv: list[str]) -> int:
         return 1
     a.out = a.out.resolve() if a.out else Path(tempfile.mkdtemp(prefix="asb-trial-"))
 
+    a.blocked = threading.Event()
+
     def run(scenario) -> dict:
         row = run_scenario(scenario, a)
         print(f"{row['state']:8}{row['name']}", flush=True)
@@ -257,7 +269,7 @@ def main(argv: list[str]) -> int:
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "report.md").write_text(text, encoding="utf-8")
     print(f"\n{text}\nReport, vaults and transcripts: {a.out}")
-    return 1 if any(r["state"] == "failed" for r in rows) else 0
+    return 1 if a.blocked.is_set() or any(r["state"] == "failed" for r in rows) else 0
 
 
 if __name__ == "__main__":
