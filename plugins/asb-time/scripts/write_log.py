@@ -28,10 +28,16 @@ def append(vault: Path, cfg: kc.Config, system: str, action: str, now: dt.dateti
         note.write_text(
             f'---\n{cfg.field_name("title")}: "Connector log"\n'
             f'{cfg.field_name("type")}: {cfg.value("type", "reference")}\n'
-            f'{cfg.field_name("created")}: {today}\n---\n\n# Connector log\n\n'
+            f'{cfg.field_name("status")}: {cfg.value("status", "active")}\n'
+            f'{cfg.field_name("created")}: {today}\n{cfg.field_name("updated")}: {today}\n'
+            f'{cfg.field_name("tags")}:\n  - meta\n---\n\n# Connector log\n\n'
             "One line per write to an external system.\n\n", encoding="utf-8")
     line = f"- {now:%Y-%m-%d %H:%M} · {' '.join(system.split())} · {' '.join(action.split())}\n"
     text = note.read_text(encoding="utf-8")
+    head, sep, body = text.partition("\n---\n")
+    stamp = f"{cfg.field_name('updated')}:"
+    head = "\n".join(f"{stamp} {now:%Y-%m-%d}" if row.startswith(stamp) else row for row in head.split("\n"))
+    text = head + sep + body
     note.write_text(text + ("" if text.endswith("\n") else "\n") + line, encoding="utf-8")
     return note
 
