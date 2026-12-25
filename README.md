@@ -54,6 +54,8 @@ A skill with a unique name is `/daily`; a shared name needs its plugin, such as 
 | VS Code (agent mode) | tried on macOS with the core, journal and calendar plugins (stand-in calendar); the other modules not yet |
 | Other editors, Copilot cloud agent | not tried |
 
+In Copilot's Autopilot, or with permissions that approve by themselves, nobody would be asked, so the connector guards refuse every write there; reading still works. Set the chat to Interactive with manual permissions to write. The guards read the mode from Copilot's session log, which is not a documented interface.
+
 A company setting that allows only managed hooks (`allowManagedHooksOnly`) switches the guards off in VS Code unless an administrator enables the plugin.
 
 ## What you get

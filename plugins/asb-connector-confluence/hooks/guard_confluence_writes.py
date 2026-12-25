@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import tool_names  # noqa: E402
+import unattended  # noqa: E402
 
 READ = re.compile(r"^(confluence_)?(get|list|search|download|export|diff|resolveConfluenceContentMacros)([_A-Z]|$)")
 
@@ -45,6 +46,7 @@ def not_published(args: dict, cwd: str = "") -> str:
 
 
 def main() -> None:
+    data = {}
     try:
         data = json.load(sys.stdin)
         name = str(data.get("tool_name") or "")
@@ -61,6 +63,9 @@ def main() -> None:
         refused = not_published(args, cwd)
         if refused:
             decision, reason = "deny", refused
+    refused = unattended.refusal(data) if decision == "ask" and isinstance(data, dict) else ""
+    if refused:
+        decision, reason = "deny", refused
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
         "permissionDecision": decision,

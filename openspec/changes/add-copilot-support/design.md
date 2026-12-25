@@ -21,6 +21,9 @@ those variables in skill text, and names a tool of an MCP server `server-tool`.
   and a name with a write verb in it always asks. `mcp__server__tool` is judged as before.
   VS Code cuts a server name to 13 characters, so the calendar guard also knows a tool that
   writes an event.
+- **Refuse where nobody is asked.** VS Code in Autopilot approves a hook's "ask" itself
+  (seen in the trial run). The hook input has no mode, so `shared/scripts/unattended.py` reads
+  it from the session log; when that fails the guard asks as before.
 - **A scripted model in the check**: it needs no account and gives the same result every run.
   It proves what Copilot does with the plugins, not how a model follows a skill.
 

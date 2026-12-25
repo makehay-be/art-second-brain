@@ -4,7 +4,7 @@
 Makes the assistant ask before a tool that writes, also outside the skills of
 this plugin. The server name is the user's choice, so tools are recognised by
 their own names. A tool that is not known to only read counts as a write.
-It never blocks: the user decides.
+It blocks only where nobody would be asked; otherwise the user decides.
 """
 
 import json
@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import tool_names  # noqa: E402
+import unattended  # noqa: E402
 
 # Tools that only read and have no read verb in their name.
 READ_TOOLS = {
@@ -35,6 +36,7 @@ def reads_only(tool: str) -> bool:
 
 
 def main() -> None:
+    data = {}
     try:
         data = json.load(sys.stdin)
         name = str(data.get("tool_name") or "")
@@ -50,10 +52,11 @@ def main() -> None:
     if tool and reads_only(tool):
         return
     what = " ".join(p for p in (tool or "an unreadable call", str(action or "")) if p)
+    refused = unattended.refusal(data) if isinstance(data, dict) else ""
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
-        "permissionDecision": "ask",
-        "permissionDecisionReason": f"This writes to the backlog tool: {what}. It needs your approval; without it nothing is written.",
+        "permissionDecision": "deny" if refused else "ask",
+        "permissionDecisionReason": refused or f"This writes to the backlog tool: {what}. It needs your approval; without it nothing is written.",
     }}))
 
 

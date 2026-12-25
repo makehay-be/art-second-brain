@@ -18,6 +18,10 @@ A guard SHALL refuse or ask in GitHub Copilot CLI for the same calls as in Claud
 - **WHEN** a tool of a connector server can change something
 - **THEN** the user is asked first, and without a person to ask the call is refused
 
+#### Scenario: Autopilot
+- **WHEN** the tool would approve an action by itself
+- **THEN** a write through a connector is refused with the way to allow it
+
 ### Requirement: Support is claimed only where tried
 The documentation SHALL say per tool what is supported and SHALL NOT claim what was not tried.
 

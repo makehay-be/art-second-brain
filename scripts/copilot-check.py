@@ -157,6 +157,17 @@ def main() -> int:
             expect(bool(result) and "does not exist" not in result and asked == writes,
                    f"{tool} {'is held for a yes' if writes else 'runs without a question'}")
 
+        # in Autopilot Copilot answers a question itself, so a write must be refused outright
+        model.plan = [(f"{name}-{write}", {}) for name, _, _, write in SERVERS]
+        model.requests.clear()
+        run("-p", "go", "--allow-all", "--autopilot", "--max-autopilot-continues", "1",
+            "--additional-mcp-config", f"@{config}")
+        messages = model.requests[-1]["messages"] if model.requests else []
+        results = [str(m["content"]) for m in messages if m["role"] == "tool"]
+        results += [""] * (len(model.plan) - len(results))
+        for (tool, _), result in zip(model.plan, results):
+            expect("in Autopilot" in result, f"{tool} is refused in Autopilot")
+
     model.server.shutdown()
     for failure in failures:
         print(f"failed: {failure}")
