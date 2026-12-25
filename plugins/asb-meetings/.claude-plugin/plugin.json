@@ -1,7 +1,7 @@
 {
   "name": "asb-meetings",
   "displayName": "ART second brain: meetings",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Turns pasted meeting notes or a dropped transcript into a summary, decisions, actions and open questions, in the daily note or as one note per meeting. Skills: setup, process.",
   "author": {
     "name": "Make Hay"

@@ -11,7 +11,9 @@ Some files exist in more than one place. The source is always in `shared/`; `scr
 | `shared/scripts/journal.py` | `plugins/*/scripts/journal.py` (used by `asb-journal`, `asb-meetings` and `asb-time`) |
 | `shared/scripts/pi_calendar.py` | `plugins/*/scripts/pi_calendar.py` (used by `asb-pi-cadence`, `asb-time` and `asb-role-po`) |
 | `shared/scripts/ledger.py`, `targets.py` | `plugins/*/scripts/` (used by `asb-ledger` and `asb-time`) |
+| `shared/scripts/write_log.py` | `plugins/*/scripts/write_log.py` (used by the connectors) |
 | `shared/references/workflow.md` | `plugins/*/references/workflow.md` |
+| `shared/references/writes.md` | `plugins/*/references/writes.md` (used by the connectors) |
 | `plugins/asb-role-architect/assets/vault-both-roles/` | `plugins/asb-role-po/assets/vault-both-roles/` (identical by hand; scaffold keeps whichever lands first) |
 
 ## Leak gate
