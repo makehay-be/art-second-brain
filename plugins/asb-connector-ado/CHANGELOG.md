@@ -1,0 +1,5 @@
+# Changelog
+
+## 0.1.0 (2026-12-25)
+
+- First version: `setup`, `fetch` and `post`, and a hook that asks before a write tool of the server runs.

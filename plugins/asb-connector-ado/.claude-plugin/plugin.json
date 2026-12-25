@@ -1,0 +1,20 @@
+{
+  "name": "asb-connector-ado",
+  "displayName": "ART second brain: Azure DevOps connector",
+  "version": "0.1.0",
+  "description": "Backlog items, iterations and capacity from Azure DevOps, pasted, exported as CSV or read through your own connector, and two guarded writes: a new work item or a comment. Skills: setup, fetch, post.",
+  "author": {
+    "name": "Make Hay"
+  },
+  "repository": "https://github.com/makehay-be/art-second-brain",
+  "license": "GPL-3.0-or-later",
+  "keywords": [
+    "obsidian",
+    "safe",
+    "azure-devops",
+    "backlog"
+  ],
+  "dependencies": [
+    "asb-core"
+  ]
+}

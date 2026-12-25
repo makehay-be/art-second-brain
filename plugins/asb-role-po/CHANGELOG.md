@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5 (2026-12-25)
+
+- `backlog-note` reads a CSV export with a script, and at level 2 or higher through your connector.
+
 ## 0.2.4 (2026-12-25)
 
 - Shared scripts: the Confluence connector is a known module, with the write rule and the write log of the connectors.
