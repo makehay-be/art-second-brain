@@ -25,6 +25,8 @@ On exit 2, stop and show the message. Use the folder, field and value names from
    The user named specific work: book that, and mention open meetings in one line.
 4. **Targets**: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/bookings.py targets --vault ${CLAUDE_PROJECT_DIR}` lists the projects and areas. Read the hub note of a candidate when its name does not say enough, and look at how similar work was booked in recent daily notes.
 
+5. **Accounts**, only with `modules.ledger` true: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.py overview --vault ${CLAUDE_PROJECT_DIR}` gives the accounts and, per account, its projects and areas.
+
 ## Step 2: propose
 
 One line per booking:
@@ -37,6 +39,7 @@ One line per booking:
 - A range when start and end are known, otherwise a duration (`45m`, `1h`, `1h30m`, `1.5h`). Work past midnight: two lines, each on its own day.
 - Exactly one target, the most specific one that fits. Two targets in one stretch: ask how to divide it.
 - `item` only when the user named a work item.
+- With the ledger module, each new line ends with `[ledger:: NUMBER]`: the account of its project or area, or the one the user names. None known: leave it out and name `/asb-ledger:assign` in one line. Never pick one yourself. On a correction of an existing line, leave its account as it is unless the user asks. With `modules.ledger` false, never write it.
 - `about` only for a meeting or for a note the user named: one link. For a meeting use the `link` of the script as it is, `[about:: [[#10 30 Title|meeting]]]`.
 - A meeting: `start` from the script, its `title` as description. **`end` is empty: ask for the end or the duration.** The start of the next meeting may be an option, never an assumption. No `start`: ask for that too.
 - Keep the user's words, short. **Never guess** a time, a duration or a target; ask.
@@ -50,7 +53,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/bookings.py check --date YYYY-MM-DD --vaul
 LINES
 ```
 
-Repair what `unreadable`, `unknown_targets` and `broken_links` name. For a correction, `check` still counts the old line; an overlap with that line is expected.
+Repair what `unreadable`, `unknown_targets`, `broken_links` and `unknown_accounts` name. For a correction, `check` still counts the old line; an overlap with that line is expected.
 
 ## Step 3: pause
 

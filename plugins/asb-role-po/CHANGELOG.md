@@ -1,8 +1,17 @@
 # Changelog
 
-## 0.1.7 (2026-12-25)
+## 0.2.2 (2026-12-25)
 
 - Updated shared files (calendar connector).
+
+## 0.2.1 (2026-12-25)
+
+- Updated shared scripts.
+
+## 0.2.0 (2026-12-24)
+
+- With the pi-cadence module, `pi-objectives` writes the objectives and the result of a PI in the folder of that PI, and extends its note.
+- The result of a PI has an `## Objectives` heading; the predictability calculation is worded unambiguously (all actual value ÷ planned committed value); closing writes nothing before consent.
 
 ## 0.1.6 (2026-12-24)
 

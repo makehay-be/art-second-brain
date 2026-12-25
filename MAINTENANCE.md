@@ -9,6 +9,8 @@ Some files exist in more than one place. The source is always in `shared/`; `scr
 | `shared/scripts/kit_contract.py` | `plugins/*/scripts/kit_contract.py` |
 | `shared/scripts/scaffold.py` | `plugins/*/scripts/scaffold.py` |
 | `shared/scripts/journal.py` | `plugins/*/scripts/journal.py` (used by `asb-journal`, `asb-meetings` and `asb-time`) |
+| `shared/scripts/pi_calendar.py` | `plugins/*/scripts/pi_calendar.py` (used by `asb-pi-cadence`, `asb-time` and `asb-role-po`) |
+| `shared/scripts/ledger.py`, `targets.py` | `plugins/*/scripts/` (used by `asb-ledger` and `asb-time`) |
 | `shared/scripts/write_log.py` | `plugins/*/scripts/write_log.py` (used by the connectors) |
 | `shared/references/workflow.md` | `plugins/*/references/workflow.md` |
 | `shared/references/writes.md` | `plugins/*/references/writes.md` (used by the connectors) |

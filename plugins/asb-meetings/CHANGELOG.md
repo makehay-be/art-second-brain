@@ -1,9 +1,17 @@
 # Changelog
 
-## 0.1.6 (2026-12-25)
+## 0.1.8 (2026-12-25)
 
 - `process` fills a meeting heading that the calendar connector put in the daily note.
 - Updated shared files (calendar connector).
+
+## 0.1.7 (2026-12-25)
+
+- Updated shared scripts.
+
+## 0.1.6 (2026-12-24)
+
+- Updated shared scripts.
 
 ## 0.1.5 (2026-12-24)
 
