@@ -210,5 +210,29 @@ class GuardTests(unittest.TestCase):
                 self.assertIsNone(guard.decision(server + tool))
 
 
+class StandInTests(unittest.TestCase):
+    SERVER = Path(__file__).resolve().parent / "standin" / "calendar_server.py"
+
+    def test_protocol_and_file(self):
+        state = Path(tempfile.mkdtemp()) / "state.json"
+        calls = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+                 {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                 {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {
+                     "name": "create_event", "arguments": {"title": "Focus", "start": "2027-03-15T14:00:00+01:00",
+                                                           "end": "2027-03-15T15:00:00+01:00"}}},
+                 {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                  "params": {"name": "list_events", "arguments": {"date": "2027-03-15"}}}]
+        r = subprocess.run([sys.executable, str(self.SERVER), str(state)], capture_output=True, text=True,
+                           input="".join(json.dumps(c) + "\n" for c in calls))
+        replies = [json.loads(line) for line in r.stdout.splitlines()]
+        self.assertEqual([x["id"] for x in replies], [1, 2, 3])
+        rows = json.loads(replies[2]["result"]["content"][0]["text"])
+        self.assertEqual(rows[-1]["title"], "Focus")
+        path = state.with_name("t.ics")
+        path.write_bytes(subprocess.run([sys.executable, str(self.SERVER), "--ics"], capture_output=True).stdout)
+        found, problems = ag.read_ics([path], dt.date.today(), None)
+        self.assertEqual((len(found), problems), (4, []))
+
+
 if __name__ == "__main__":
     unittest.main()
