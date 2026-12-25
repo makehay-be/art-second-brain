@@ -9,4 +9,4 @@
 ## 2. Checks
 
 - [x] 2.1 `scripts/check.py`
-- [ ] 2.2 Trial run in a session against the stand-in
+- [x] 2.2 Trial run in a session against the stand-in
