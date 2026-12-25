@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.5 (2026-12-25)
+
+- Works in GitHub Copilot: each skill says how to find its folders when the plugin variables are not filled in.
+
 ## 0.5.4 (2026-12-25)
 
 - Shared code of the connectors added; no change in behaviour.

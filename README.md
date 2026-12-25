@@ -42,7 +42,7 @@ VS Code shows the plugins you install with GitHub Copilot CLI, and can also add 
 ```sh
 copilot plugin marketplace add makehay-be/art-second-brain
 copilot plugin install asb-core@art-second-brain
-copilot plugin install asb-journal@art-second-brain      # and any other module
+copilot plugin install asb-journal@art-second-brain   # and any other module
 ```
 
 A skill with a unique name is `/daily`; a shared name needs its plugin, such as `/asb-core:setup`.
@@ -50,11 +50,11 @@ A skill with a unique name is `/daily`; a shared name needs its plugin, such as 
 | Tool | State |
 |---|---|
 | Claude Code | supported |
-| Copilot CLI | install, skill loading and the guard are checked automatically; no trial run with a real model yet |
+| Copilot CLI | install, skill loading and the guards are checked automatically; no trial run with a real model yet |
 | VS Code (agent mode) | no trial run yet |
 | Other editors, Copilot cloud agent | not tried |
 
-A company setting that allows only managed hooks (`allowManagedHooksOnly`) switches the guard off in VS Code unless an administrator enables the plugin.
+A company setting that allows only managed hooks (`allowManagedHooksOnly`) switches the guards off in VS Code unless an administrator enables the plugin.
 
 ## What you get
 

@@ -3,7 +3,8 @@
 
 Installs every plugin from this folder's marketplace into a throwaway Copilot home, then lets a
 scripted stand-in play the model, so no account, key or network model is needed. It checks what
-Copilot does with the plugins: install, skill loading and the guard hook. It does not check how a
+Copilot does with the plugins: install, skill loading and the guard hooks, against the stand-in
+servers of tests/standin. It does not check how a
 real model follows the skills; that needs a trial run.
 """
 from __future__ import annotations
@@ -21,6 +22,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MARKET = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+
+
+# (server name, stand-in, a tool that only reads, a tool that writes)
+SERVERS = [("calendar", "calendar_server.py", "list_events", "create_event"),
+           ("ado", "ado_server.py", "wit_work_item", "wit_work_item_write"),
+           ("wiki", "confluence_server.py", "searchConfluence", "createConfluenceContent")]
 
 
 class Model:
@@ -132,6 +139,23 @@ def main() -> int:
         expect((vault / "ran-help").exists(), "the Obsidian guard lets a harmless call through")
         expect(any("Paths: " in str(m["content"]) and "Vault root" in str(m["content"]) for m in messages),
                "a skill loads with the line that resolves its paths")
+
+        # guards of the connectors: reading goes through, writing asks, and here nobody can answer
+        config = Path(tmp, "mcp.json")
+        config.write_text(json.dumps({"mcpServers": {
+            name: {"type": "local", "command": sys.executable, "tools": ["*"],
+                   "args": [str(ROOT / "tests" / "standin" / script), str(Path(tmp, f"{name}.json"))]}
+            for name, script, _, _ in SERVERS}}), encoding="utf-8")
+        model.plan = [(f"{name}-{tool}", {}) for name, _, read, write in SERVERS for tool in (read, write)]
+        model.requests.clear()
+        run("-p", "go", "--allow-all", "--additional-mcp-config", f"@{config}")
+        messages = model.requests[-1]["messages"] if model.requests else []
+        results = [str(m["content"]) for m in messages if m["role"] == "tool"]
+        results += [""] * (len(model.plan) - len(results))
+        for (tool, _), result, writes in zip(model.plan, results, [False, True] * len(SERVERS)):
+            asked = "preToolUse hook" in result
+            expect(bool(result) and "does not exist" not in result and asked == writes,
+                   f"{tool} {'is held for a yes' if writes else 'runs without a question'}")
 
     model.server.shutdown()
     for failure in failures:

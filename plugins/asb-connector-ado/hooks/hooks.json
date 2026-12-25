@@ -2,7 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__.*__(wit|work|wiki|repo|pipelines|testplan|test|advsec|enterprise_live_migration)(_.*)?$",
+        "matcher": "(mcp__.*__|mcp_.*_|.*-)(wit|work|wiki|repo|pipelines|testplan|test|advsec|enterprise_live_migration)(_.*)?$",
         "hooks": [
           {
             "type": "command",

@@ -9,12 +9,12 @@
 
 ## 2. Connectors
 
-- [ ] 2.1 Paths sentence in the connector skills
-- [ ] 2.2 Matchers and guard scripts accept `server-tool` names, with tests for both forms
-- [ ] 2.3 Connector guards in `copilot-check.py`
+- [x] 2.1 Paths sentence in the connector skills
+- [x] 2.2 Matchers and guard scripts accept `server-tool` names, with tests for both forms
+- [x] 2.3 Connector guards in `copilot-check.py`
 
 ## 3. Documentation and release
 
 - [x] 3.1 README, MAINTENANCE
-- [ ] 3.2 Version bumps and changelogs
+- [x] 3.2 Version bumps and changelogs
 - [ ] 3.3 `python3 scripts/check.py` and a trial run with a real model in VS Code

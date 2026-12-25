@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.16 (2026-12-25)
+
+- Works in GitHub Copilot: each skill says how to find its folders when the plugin variables are not filled in.
+- The Obsidian CLI guard answers with a JSON refusal, so that Copilot shows the reason too.
+- `setup` names the Copilot command to install another module.
+
 ## 0.2.15 (2026-12-25)
 
 - Shared code of the connectors added; no change in behaviour.
