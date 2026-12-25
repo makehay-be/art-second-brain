@@ -31,7 +31,7 @@ Then, in a Claude Code session in your vault folder:
 
 ## GitHub Copilot
 
-The same marketplace installs in GitHub Copilot CLI. Install `asb-core` yourself: Copilot does not install dependencies, and the guard on the Obsidian CLI is part of `asb-core`.
+VS Code shows the plugins you install with GitHub Copilot CLI, and can also add `makehay-be/art-second-brain` as a plugin marketplace itself (setting `chat.plugins.marketplaces`, experimental). The same marketplace installs in Copilot CLI. Install `asb-core` yourself: Copilot does not install dependencies, and the guard on the Obsidian CLI is part of `asb-core`.
 
 ```sh
 copilot plugin marketplace add makehay-be/art-second-brain
@@ -45,7 +45,8 @@ A skill with a unique name is `/daily`; a shared name needs its plugin, such as 
 |---|---|
 | Claude Code | supported |
 | Copilot CLI | install, skill loading and the guard are checked automatically; no trial run with a real model yet |
-| VS Code, other editors, Copilot cloud agent | not tried |
+| VS Code (agent mode) | no trial run yet |
+| Other editors, Copilot cloud agent | not tried |
 
 A company setting that allows only managed hooks (`allowManagedHooksOnly`) switches the guard off in VS Code unless an administrator enables the plugin.
 
