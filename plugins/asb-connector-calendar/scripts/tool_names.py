@@ -20,6 +20,8 @@ WRITE_WORDS = {"create", "add", "update", "delete", "remove", "write", "move", "
 
 def candidates(name: str) -> list[str]:
     """The names the tool can have, longest first. Empty: not a tool of an MCP server."""
+    if name.startswith("mcp_route_"):  # VS Code: only starts a server and lists its tools
+        return []
     if name.startswith("mcp__"):
         return [name.split("__")[-1]]
     if name.startswith("mcp_"):

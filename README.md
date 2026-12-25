@@ -51,7 +51,7 @@ A skill with a unique name is `/daily`; a shared name needs its plugin, such as 
 |---|---|
 | Claude Code | supported |
 | Copilot CLI | install, skill loading and the guards are checked automatically; no trial run with a real model yet |
-| VS Code (agent mode) | no trial run yet |
+| VS Code (agent mode) | tried on macOS with the core, journal and calendar plugins (stand-in calendar); the other modules not yet |
 | Other editors, Copilot cloud agent | not tried |
 
 A company setting that allows only managed hooks (`allowManagedHooksOnly`) switches the guards off in VS Code unless an administrator enables the plugin.

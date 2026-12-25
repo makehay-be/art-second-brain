@@ -24,6 +24,8 @@ CASES = [
     ("calendar", "google-calendar-list-events", ""),
     ("calendar", "mcp_google_calend_search_events", ""),
     ("calendar", "read_file", ""),
+    ("calendar", "mcp_route_calendar_f595667", ""),
+    ("confluence", "mcp_route_confluence_0a1b2c3", ""),
     ("calendar", "mail-send_message", ""),
     ("ado", "ado-wit_work_item_write", "ask"),
     ("ado", "my-server-wiki_upsert_page", "ask"),
