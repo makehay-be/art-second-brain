@@ -7,8 +7,9 @@ A rhythm is an order, nothing more. It has no notes, settings or state of its ow
 ## The steps
 
 - Take `modules` and `levels` from the Stage 0 JSON. Leave out every step whose module is off, and **never mention it**. Number only the steps that remain.
-- Open with one line that lists those steps, and say that each can be skipped.
-- Run them one at a time, in order. Start each with `Step n of m: name`.
+- **Before anything else**, also before the first skill or script of a step, write the opening line as text: the numbered steps that remain, and that each can be skipped.
+- Run them one at a time, in order. **Before the first tool call of a step**, write `Step n of m: name` as text, also when there is only one step and when the step turns out to have nothing to do. In another language keep the same form.
+- What the skill of a step would show, show it, also when it asks nothing. Do that before the next step starts.
 - A step with nothing to do gets one line. Then go on.
 - "Skip" leaves out the current step. "Stop" ends the rhythm.
 

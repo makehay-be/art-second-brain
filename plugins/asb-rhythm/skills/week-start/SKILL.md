@@ -21,7 +21,7 @@ This skill only reads: no pause, and it changes no note. Show the steps one afte
 
 | Step | Only when | What to do |
 |---|---|---|
-| Focus | always | Read the weekly note of the week **before** (journal folder, `YYYY/YYYY-Www.md`) and show its focus points. No note: say so and name `/asb-rhythm:week-close` |
+| Focus | always | Read the weekly note of the week **before** (journal folder, `YYYY/YYYY-Www.md`) and show its focus points. No note: say so and name `/asb-rhythm:week-close`. Never show the focus points of another week in its place |
 | Due | always | `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/journal.py collect --week --vault ${CLAUDE_PROJECT_DIR} [--date YYYY-MM-DD]`: the actions that are overdue or due this week, then what is waiting |
 | Place in the PI | `modules.pi-cadence` | `asb-pi-cadence:status` |
 | Planned time | `modules.time` | The shares in `Time-plan.md` in the meta folder. No shares: leave the step out |

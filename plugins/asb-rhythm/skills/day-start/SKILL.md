@@ -23,6 +23,6 @@ The day is today unless the user names one; pass it to every step.
 |---|---|---|
 | Daily note | always | `asb-journal:daily` without text: the note, and what is overdue, due and waiting |
 | Meetings | `modules.connector-calendar` | `asb-connector-calendar:day`: meetings and free slots, headings in the note after a yes |
-| Focus block | `modules.connector-calendar` and `levels.calendar` is 3, and there is a free slot | Offer it in one line. On a yes: `asb-connector-calendar:focus` |
+| Focus block | `modules.connector-calendar` and `levels.calendar` is 3, and there is a free slot | Ask whether to block it, name the slot, and end your turn. On a yes: `asb-connector-calendar:focus`. No calendar tool that creates events in this session: say that in one line with the slot, and ask nothing |
 | Place in the PI | `modules.pi-cadence` | `asb-pi-cadence:status` |
 
