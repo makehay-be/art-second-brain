@@ -134,7 +134,7 @@ Every integration climbs the same ladder. A skill reads the configured level and
 
 ## Ambition: a day and week rhythm (planned)
 
-The modules are building blocks. What is still missing is the order in which to use them. The aim is an optional rhythm on top: day start, day close, week start and week close, next to the PI and iteration cadence that SAFe already gives.
+The modules are building blocks, and the how-to shows [in which order to use them by hand](docs/how-to.md#5-a-day-a-week-a-program-increment). The aim is an optional rhythm that runs that order for you: day start, day close, week start and week close, next to the PI and iteration cadence that SAFe already gives.
 
 - A step appears only when its module is on. With the journal alone, a day start is short.
 - A step can be skipped, and writes the same way its module does today.
