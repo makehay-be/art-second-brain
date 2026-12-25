@@ -29,6 +29,26 @@ Then, in a Claude Code session in your vault folder:
 
 `--scope local` keeps the skills active in this vault only. The role plugins depend on `asb-core` and install it automatically.
 
+## GitHub Copilot
+
+The same marketplace installs in GitHub Copilot CLI. Install `asb-core` yourself: Copilot does not install dependencies, and the guard on the Obsidian CLI is part of `asb-core`.
+
+```sh
+copilot plugin marketplace add makehay-be/art-second-brain
+copilot plugin install asb-core@art-second-brain
+copilot plugin install asb-journal@art-second-brain      # and any other module
+```
+
+A skill with a unique name is `/daily`; a shared name needs its plugin, such as `/asb-core:setup`.
+
+| Tool | State |
+|---|---|
+| Claude Code | supported |
+| Copilot CLI | install, skill loading and the guard are checked automatically; no trial run with a real model yet |
+| VS Code, other editors, Copilot cloud agent | not tried |
+
+A company setting that allows only managed hooks (`allowManagedHooksOnly`) switches the guard off in VS Code unless an administrator enables the plugin.
+
 ## What you get
 
 | Plugin | Status | Gives you |

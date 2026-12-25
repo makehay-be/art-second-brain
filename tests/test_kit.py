@@ -949,21 +949,28 @@ class LedgerTests(unittest.TestCase):
 class GuardTests(unittest.TestCase):
     HOOK = PLUGINS / "asb-core" / "hooks" / "guard_obsidian_cli.py"
 
-    def run_hook(self, cmd: str) -> int:
+    def run_hook(self, cmd: str) -> str:
+        """'deny' or 'allow'. A refusal is JSON on stdout, the form Claude Code and Copilot both read."""
         payload = json.dumps({"tool_input": {"command": cmd}})
-        return subprocess.run([sys.executable, str(self.HOOK)], input=payload, capture_output=True, text=True).returncode
+        r = subprocess.run([sys.executable, str(self.HOOK)], input=payload, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        if not r.stdout.strip():
+            return "allow"
+        out = json.loads(r.stdout)["hookSpecificOutput"]
+        self.assertTrue(out["permissionDecisionReason"])
+        return out["permissionDecision"]
 
     def test_blocks(self):
         for cmd in ("obsidian delete --help", "obsidian move to=Archive", "obsidian delete file=x permanent",
                     "cd v && /usr/local/bin/obsidian create -n x"):
             with self.subTest(cmd=cmd):
-                self.assertEqual(self.run_hook(cmd), 2)
+                self.assertEqual(self.run_hook(cmd), "deny")
 
     def test_allows(self):
         for cmd in ("obsidian help delete", "obsidian move file=x to=Archive ; ls -la",
                     "obsidian search query=adr", "grep -r obsidian --include=*.md ."):
             with self.subTest(cmd=cmd):
-                self.assertEqual(self.run_hook(cmd), 0)
+                self.assertEqual(self.run_hook(cmd), "allow")
 
 
 class RepoTests(unittest.TestCase):
@@ -1015,6 +1022,20 @@ class RepoTests(unittest.TestCase):
             with self.subTest(plugin=entry["name"]):
                 self.assertEqual(manifest["name"], entry["name"])
                 self.assertEqual(manifest["version"], entry["version"])
+
+class SkillPathTests(unittest.TestCase):
+    """A tool that does not fill in the plugin variables must still find the scripts."""
+
+    def test_every_skill_says_how_to_resolve_the_variables(self):
+        lines = {}
+        for skill in sorted(PLUGINS.glob("*/skills/*/SKILL.md")):
+            text = skill.read_text(encoding="utf-8")
+            found = [line for line in text.splitlines() if line.startswith("Paths: ")]
+            self.assertEqual(len(found), 1, skill)
+            lines[found[0]] = skill
+            # in braces after a dollar sign, Claude Code would replace the names in the sentence itself
+            self.assertNotIn("${", found[0])
+        self.assertEqual(len(lines), 1, list(lines.values()))
 
 
 if __name__ == "__main__":
