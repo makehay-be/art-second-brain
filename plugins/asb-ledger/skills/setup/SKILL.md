@@ -25,6 +25,6 @@ Exit 2 with "not found": the minimal vault is missing. Tell the user to run `/as
    - `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/kit_contract.py enable --module ledger --vault ${CLAUDE_PROJECT_DIR}` (no-op if already on);
    - `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py apply --vault ${CLAUDE_PROJECT_DIR} --assets ${CLAUDE_PLUGIN_ROOT}/assets/vault`
    - accounts given: `Edit` the table under `## Accounts` in `<meta>/Ledger.md`, then run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/ledger.py overview --vault ${CLAUDE_PROJECT_DIR}` and solve what `problems` names.
-4. **Update `Conventions.md`** with `Edit`, only where it is missing: §1 gets a row `| \`ledger\` | optional, on projects and areas | an account number | accounts; see [[Ledger]] |`.
+4. **Update `Conventions.md`** with `Edit`, only where it is missing: add as the last row of the table in §1, leaving the text around the table as it is: `| \`ledger\` | optional, on projects and areas | an account number | accounts; see [[Ledger]] |`.
 
 Wrap up. Next step: `/asb-ledger:assign`.
