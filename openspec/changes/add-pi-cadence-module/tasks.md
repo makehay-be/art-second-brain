@@ -19,4 +19,4 @@
 
 - [x] 4.1 Unit tests
 - [x] 4.2 `python3 scripts/check.py`
-- [ ] 4.3 Trial run in a session
+- [x] 4.3 Trial run in a session
