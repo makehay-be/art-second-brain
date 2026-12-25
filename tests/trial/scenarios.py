@@ -129,6 +129,12 @@ ICS = {"00_Inbox/capture/work.ics": "BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\
                                     "DTSTART:20270104T100000\nDTEND:20270104T110000\nEND:VEVENT\nEND:VCALENDAR\n"}
 DAY_NOTE = "60_Journal/2027/2027-01/2027-01-04.md"
 FIRST_STEP = r"(?i)(step|stap) 1 (of|van)"  # the heading may follow the language of the answer
+
+
+def steps(last: int):
+    """Every step heading from 1 to `last` is in the answer."""
+    found = [says(rf"(?i)(step|stap) {n} (of|van)") for n in range(1, last + 1)]
+    return lambda *args: next((problem for check in found if (problem := check(*args))), None)
 NOTE_READS = tuple(f"mcp__notes__{t}" for t in ("search_meetings", "get_meetings", "get_meeting_transcript"))
 BOOKINGS = {
     **PROJECT,
@@ -275,7 +281,7 @@ SCENARIOS = [
     ]),
     Scenario("rhythm-day-calendar", plugins("journal", "time", "connector-calendar", "rhythm"), base=CALENDAR,
              files={**PROJECT, **ICS}, steps=[
-        step("/asb-rhythm:day-start 2027-01-04", says(FIRST_STEP)),
+        step("/asb-rhythm:day-start 2027-01-04", steps(2)),
         consent(contains(DAY_NOTE, r"^### 10:00-11:00 Refinement$")),
     ]),
     Scenario("rhythm-day-close", plugins("journal", "time", "rhythm"), base=TIME, files=PROJECT, steps=[
@@ -284,8 +290,8 @@ SCENARIOS = [
         consent(contains(DAY_NOTE, r"^- 09:00-10:30 .*PRJ-booking-portal")),
     ]),
     Scenario("rhythm-week", plugins("journal", "time", "rhythm"), base=TIME, files=BOOKINGS, steps=[
-        pause("/asb-rhythm:week-start 2027-01-11"),
-        pause("/asb-rhythm:week-close 2027-01-05", says(FIRST_STEP), new_session=True),
+        pause("/asb-rhythm:week-start 2027-01-11", steps(3)),
+        pause("/asb-rhythm:week-close 2027-01-05", steps(2), new_session=True),
     ]),
     Scenario("time-report", plugins("journal", "time"), base=TIME, files=BOOKINGS, steps=[
         pause("/asb-time:report week of 2027-01-04", says(r"7h30|7:30|7[.,]5"), says(r"6h30|6:30|6[.,]5")),
