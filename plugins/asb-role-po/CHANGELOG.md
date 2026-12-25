@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 (2026-12-25)
+
+- New skill `iteration-check`: how the running iteration (sprint) stands, and what changed since the last backlog snapshot. Reads only.
+
 ## 0.2.6 (2026-12-25)
 
 - Works in GitHub Copilot: each skill says how to find its folders when the plugin variables are not filled in.

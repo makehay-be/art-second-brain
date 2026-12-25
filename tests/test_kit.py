@@ -862,6 +862,79 @@ class PiCadenceTests(unittest.TestCase):
         self.assertIn("without --week", run("report", "--pi", "--week").stderr)
 
 
+class IterationCheckTests(unittest.TestCase):
+    SCRIPT = PLUGINS / "asb-role-po" / "scripts" / "iteration_check.py"
+    CSV = ("ID,Work Item Type,Title,State,Story Points,Acceptance Criteria,Tags,Iteration Path\n"
+           "1,User Story,Book,Active,5,done when booked,,P\\Sprint 1\n"
+           "2,User Story,Cancel,New,,,team; Blocked,P\\Sprint 1\n"
+           "3,Task,Write it,New,,,,P\\Sprint 1\n"
+           "4,Bug,Later,New,M,,,P\\Sprint 2\n")
+
+    def setUp(self):
+        self.vault = build_vault(["po"])
+        (self.vault / "00_Inbox" / "capture").mkdir(parents=True, exist_ok=True)
+        (self.vault / "00_Inbox" / "capture" / "s.csv").write_text(self.CSV, encoding="utf-8")
+
+    def run_check(self, *args, items=None):
+        source = ["--items", "-"] if items is not None else ["--file", "00_Inbox/capture/s.csv"]
+        r = subprocess.run([sys.executable, str(self.SCRIPT), *source, "--date", "2027-01-06", *args,
+                            "--vault", str(self.vault)], capture_output=True, text=True, input=items)
+        return r, (json.loads(r.stdout) if r.returncode == 0 else None)
+
+    def snapshot(self, name, date, scope):
+        folder = self.vault / "20_Areas" / "Product-Owner" / "Backlog-management"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{name}.md").write_text(
+            f"---\nsnapshot: {date}\nscope: {scope}\n---\n\n## Items\n\n"
+            "| # | Item | Type | Status | Ready? | Note |\n|---|---|---|---|---|---|\n"
+            "| 1 | Book | story | New | yes | |\n| 9 | Gone [[A\\|b]] | story | New | no | |\n", encoding="utf-8")
+
+    def test_asks_which_iteration(self):
+        self.assertEqual(self.run_check()[1], {"date": "2027-01-06", "choose": ["Sprint 1", "Sprint 2"]})
+        self.assertIn("Sprint 1, Sprint 2", self.run_check("--iteration", "Sprint 9")[0].stderr)
+
+    def test_counts(self):
+        out = self.run_check("--iteration", "sprint 1", "--start", "2027-01-04", "--end", "2027-01-15")[1]
+        self.assertEqual((out["iteration"], out["items"], out["tasks"], out["size"]), ("Sprint 1", 2, 1, 5))
+        self.assertEqual(out["states"], {"Active": {"items": 1, "size": 5}, "New": {"items": 1, "size": 0}})
+        for key in ("without_size", "without_criteria", "blocked"):
+            self.assertEqual([i["id"] for i in out[key]], ["2"], key)
+        self.assertEqual((out["dates"]["day"], out["dates"]["days_left"], out["dates"]["weekdays_left"]), (3, 9, 7))
+        self.assertEqual((out["unknown"], out["snapshot"]), ([], None))
+        self.assertEqual(self.run_check("--iteration", "Sprint 2")[1]["size_not_a_number"][0]["id"], "4")
+
+    def test_unknown_is_not_empty(self):
+        out = self.run_check(items='[{"id": 7, "type": "story", "title": "x", "state": "New"}]')[1]
+        self.assertEqual(out["unknown"], ["size", "acceptance criteria", "blocked"])
+        self.assertEqual((out["without_size"], out["without_criteria"], out["dates"]), ([], [], {"source": None}))
+        self.assertTrue(out["all_items_counted"])
+        self.assertEqual(self.run_check(items="{}")[0].returncode, 2)
+
+    def test_snapshot_of_this_iteration(self):
+        self.snapshot("old", "2026-12-01", "Sprint 1")
+        self.snapshot("other", "2027-01-05", "Sprint 10")
+        self.snapshot("later", "2027-01-07", "Sprint 1")
+        dates = ("--iteration", "Sprint 1", "--start", "2027-01-04", "--end", "2027-01-15")
+        self.assertIsNone(self.run_check(*dates)[1]["snapshot"])
+        self.snapshot("now", "2027-01-04", "Team Sprint 1")
+        found = self.run_check(*dates)[1]["snapshot"]
+        self.assertEqual((found["date"], [i["id"] for i in found["added"]], [i["id"] for i in found["removed"]]),
+                         ("2027-01-04", ["2"], ["9"]))
+
+    def test_dates_come_from_the_pi_calendar(self):
+        self.vault = build_vault(["po"])
+        note = kc.find_config(self.vault)
+        raw = kc.extract_block(note.read_text(encoding="utf-8"))
+        kc.add_to_raw(raw, module="pi-cadence")
+        kc.write_raw(note, raw)
+        sc.apply(self.vault, sc.collect(kc.load(self.vault), PLUGINS / "asb-pi-cadence" / "assets" / "vault", []))
+        pc.add(self.vault, kc.load(self.vault), "PI-1", dt.date(2027, 1, 4), 5, 2, True, True)
+        item = '[{"id": 1, "type": "story", "title": "x", "state": "New"}]'
+        out = self.run_check("--start", "2027-01-05", "--end", "2027-01-18", items=item)[1]["dates"]
+        self.assertEqual((out["source"], out["pi"], out["label"], out["end"]), ("PI calendar", "PI-1", "1", "2027-01-17"))
+        self.assertEqual(out["backlog_tool_dates"], {"start": "2027-01-05", "end": "2027-01-18"})
+
+
 LEDGER = PLUGINS / "asb-ledger"
 import ledger as lg  # noqa: E402
 
