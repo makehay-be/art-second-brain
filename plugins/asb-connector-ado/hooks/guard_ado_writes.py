@@ -42,7 +42,7 @@ def main() -> None:
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
         "permissionDecision": "ask",
-        "permissionDecisionReason": f"This writes to the backlog tool: {what}.",
+        "permissionDecisionReason": f"This writes to the backlog tool: {what}. It needs your approval; without it nothing is written.",
     }}))
 
 
