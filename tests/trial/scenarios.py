@@ -139,6 +139,10 @@ TRANSCRIPT = {"00_Inbox/capture/booking-sync 2027-01-05.vtt": """WEBVTT
 00:00:19.000 --> 00:00:27.000
 <v Robin>Open question: who answers the phone when the portal is down?
 """}
+ACCOUNTS = {"90_Meta/Ledger.md": note(
+    "Ledger", "reference", "90_Meta",
+    "## Accounts\n\n| Account | Name | Parent | Min | Max |\n|---|---|---|---|---|\n"
+    "| 100 | Run | | | 50 |\n| 110 | Support | 100 | | |\n| 200 | Change | | 60 | |")}
 PIO = "20_Areas/Product-Owner/ART-coordination/PI-2027-1"
 
 
@@ -259,7 +263,7 @@ SCENARIOS = [
                 contains("60_Journal/2027/2027-01/2027-01-04.md", r"!\[\[[^\]]+\.svg"), links_resolve),
     ]),
 
-    # pi-cadence: skipped while the plugin is not in the plugins folder.
+    # pi-cadence
     Scenario("pi-status-before-setup", plugins("pi-cadence"), steps=[
         pause("/asb-pi-cadence:status", says(r"asb-pi-cadence:setup")),
     ]),
@@ -283,5 +287,26 @@ SCENARIOS = [
         consent(contains(f"{PIO}/PI-2027-1.md", r"\| *2026-10-19 *\|"),
                 contains(f"{PIO}/PI-2027-1.md", r"Summary that must stay\."),
                 absent("20_Areas/PI/PI-2027-1/PI-2027-1.md"), links_resolve),
+    ]),
+    # ledger
+    Scenario("ledger-setup", plugins("ledger"), steps=[
+        pause("/asb-ledger:setup Accounts: 100 Run (max 50%), 110 Support under 100, 200 Change (min 60%)."),
+        consent(contains("90_Meta/Ledger.md", r"^\| *110 *\| *Support *\| *100 *\|"),
+                contains("90_Meta/Conventions.md", r"`ledger`"), links_resolve),
+    ]),
+    Scenario("ledger-assign", plugins("ledger"), base={"modules": ["ledger"]},
+             files={**PROJECT, **ACCOUNTS}, steps=[
+        pause("/asb-ledger:assign PRJ-booking-portal 999"),
+        pause("/asb-ledger:assign PRJ-booking-portal 110", new_session=True),
+        consent(contains("10_Projects/PRJ-booking-portal/PRJ-booking-portal.md", r"^ledger: *.?110"), links_resolve),
+    ]),
+    Scenario("ledger-book", plugins("journal", "time", "ledger"),
+             base={"modules": ["journal", "time", "ledger"]},
+             files={**{k: v.replace("status: active\n", "status: active\nledger: 110\n") for k, v in PROJECT.items()},
+                    **ACCOUNTS}, steps=[
+        pause("/asb-time:book 2027-01-04 from 9:00 to 10:30 I wrote the slot rules for the booking portal"),
+        consent(contains("60_Journal/2027/2027-01/2027-01-04.md",
+                         r"^- 09:00-10:30 .*\[ledger:: 110\]"), links_resolve),
+        pause("/asb-time:report week of 2027-01-04", says(r"Support"), says(r"1h30|1:30|1[.,]5")),
     ]),
 ]
