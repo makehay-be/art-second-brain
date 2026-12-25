@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 (2026-12-25)
+
+- Shared code of the connectors added; no change in behaviour.
+
 ## 0.3.0 (2026-12-24)
 
 - New skill `show`: draws a day as a timeline and a week as a treemap, as an SVG file that the daily or weekly note shows.

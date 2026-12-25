@@ -1,0 +1,54 @@
+---
+name: publish
+description: "Publishes one note from the vault as a Confluence page, or updates a page it published before, after showing the exact text and getting your yes; can put the previous text back. Never changes a page it did not publish. Use when the user says 'publish this note to Confluence', 'put this ADR on the wiki', 'update the wiki page', 'revert the wiki page', or runs /asb-connector-confluence:publish."
+argument-hint: "[note] | revert [note]"
+---
+
+# Publish a note
+
+Vault root: `${CLAUDE_PROJECT_DIR}`. Below, `publish.py` is `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/publish.py … --vault ${CLAUDE_PROJECT_DIR}`.
+
+## Stage 0
+
+Read `${CLAUDE_PLUGIN_ROOT}/references/workflow.md` and `${CLAUDE_PLUGIN_ROOT}/references/writes.md`, then run
+`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/kit_contract.py check --module connector-confluence --vault ${CLAUDE_PROJECT_DIR}`.
+On exit 2, stop and show the message; `/asb-connector-confluence:setup` adds the module.
+Site, space and parent page: `<meta>/Wiki-connection.md`.
+
+## What it does, and nothing else
+
+Create a new page from one note, or replace the text and title of a page that `publish.py status` knows. Any other page: say that this skill does not change it and that the user does it in the wiki. Never delete, move, archive, comment, label or change permissions.
+
+## Step 1: prepare
+
+`publish.py prepare "<note>"` gives the title and the text that may leave the vault, and what was taken out. Send that text, not the note. Then `publish.py status --note "<note>"`: a row means update, `null` means new page.
+
+Read the text before you show it. Point out sensitive remarks about people (health, absence, performance), names that do not belong on a shared page, and sentences that only make sense inside the vault. Propose the change; do not make it silently.
+
+For an update with a connector, read the page now and compare its version with the register. Newer in the wiki: say that the update would replace a change someone made there.
+
+## Step 2: preview, then pause
+
+Show, in the message itself: new page or update (with address), space and parent, the title, the full text in a code block, and what was taken out. Ask for a yes for this one write. A change to the text means a new preview.
+
+**Level below 3, or no write tool in the session:** give the same title and text to paste into the wiki, say in one line why, and write nothing anywhere.
+
+## Step 3: write once
+
+For an update, first keep the current text: read the page as Markdown and pass it unchanged on stdin, with a quoted heredoc, to `publish.py save --page <id> --version <n>`. Saving failed: do not update.
+
+Then create or update with the server's tool (`createConfluenceContent` / `updateConfluenceContent`, `createConfluencePage` / `updateConfluencePage`, or `confluence_create_page` / `confluence_update_page`), as Markdown. Claude Code asks once more before the tool runs. When the call fails or the answer is unclear, do not repeat it: search by title or read the page and report what you find.
+
+## Step 4: register and log
+
+After a write that succeeded:
+1. `publish.py record --page <id> --version <n> --title "<title>" --space "<space>" --note "<note>" --url "<address>"`, with the version the server reports.
+2. `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/write_log.py --system confluence --action "<created | updated> page <id> \"<title>\" in <space>" --vault ${CLAUDE_PROJECT_DIR}`
+
+In both commands, remove quotes, backticks and `$` from titles, so the shell cannot read them as a command.
+
+## Revert
+
+`publish.py status` lists the saved texts of the page, the last one highest. Read it, read the page, and preview: this replaces the current text with the saved one; name a newer change in the wiki if there is one. After a yes, follow steps 3 and 4 (the current text is saved first). Without saved text, or for a page that was new: say that the wiki's own page history or delete is the way.
+
+Wrap up: the address, the version, and that the register and the log have the change.

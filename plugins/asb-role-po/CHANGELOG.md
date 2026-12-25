@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7 (2026-12-25)
+
+- Shared code of the connectors added; no change in behaviour.
+
 ## 0.1.6 (2026-12-24)
 
 - A skill asks for consent in plain text below its full proposal, not with a question dialog that can hide it.

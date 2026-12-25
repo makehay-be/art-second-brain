@@ -9,7 +9,7 @@
       "name": "asb-core",
       "source": "./plugins/asb-core",
       "description": "Minimal vault: PARA folders, hub notes, conventions, templates and the kit configuration. Skills: setup, capture, triage, new-note. Needs no Obsidian community plugins.",
-      "version": "0.2.9",
+      "version": "0.2.10",
       "category": "productivity",
       "tags": ["obsidian", "safe", "para", "second-brain"]
     },
@@ -17,7 +17,7 @@
       "name": "asb-role-architect",
       "source": "./plugins/asb-role-architect",
       "description": "System Architect role: responsibility areas, ADR and NFR templates. Skills: setup, adr, nfr, rcda.",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "category": "productivity",
       "tags": ["obsidian", "safe", "architecture", "adr"]
     },
@@ -25,7 +25,7 @@
       "name": "asb-role-po",
       "source": "./plugins/asb-role-po",
       "description": "Product Owner role: responsibility areas, PI objective and backlog templates. Skills: setup, backlog-note, pi-objectives.",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "category": "productivity",
       "tags": ["obsidian", "safe", "product-owner", "backlog"]
     },
@@ -33,7 +33,7 @@
       "name": "asb-journal",
       "source": "./plugins/asb-journal",
       "description": "Daily and weekly notes, seven markers for actions, decisions, risks and more, and open-point codes that move into project notes. Skills: setup, daily, weekly, sweep.",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "category": "productivity",
       "tags": ["obsidian", "safe", "journal", "daily-notes"]
     },
@@ -41,7 +41,7 @@
       "name": "asb-meetings",
       "source": "./plugins/asb-meetings",
       "description": "Turns pasted meeting notes or a dropped transcript into a summary, decisions, actions and open questions, in the daily note or as one note per meeting. Skills: setup, process.",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "category": "productivity",
       "tags": ["obsidian", "safe", "meetings", "transcripts"]
     },
@@ -49,9 +49,17 @@
       "name": "asb-time",
       "source": "./plugins/asb-time",
       "description": "Time bookings in the daily note on projects and areas, with day totals, planned versus actual shares, pictures of a day and a week, and an export block for a timesheet tool. Skills: setup, book, report, show.",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "category": "productivity",
       "tags": ["obsidian", "safe", "time-tracking", "timesheet"]
+    },
+    {
+      "name": "asb-connector-confluence",
+      "source": "./plugins/asb-connector-confluence",
+      "description": "A Confluence page as input for a note, pasted, exported or read through your own connector, and guarded publishing of a note as a page, with preview and revert. Skills: setup, fetch, publish.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "tags": ["obsidian", "safe", "confluence", "wiki"]
     }
   ]
 }
