@@ -24,13 +24,13 @@ Create a new page from one note, or replace the text and title of a page in the 
 
 `publish.py prepare "<note>"` gives the title and the text that may leave the vault, and what was taken out. Send that text, not the note, and never leave out or reword a sentence of it on your own. Then `publish.py status --note "<note>"`: a row means update, `null` means new page.
 
-Read the text before you show it. Point out sensitive remarks about people (health, absence, performance), names that do not belong on a shared page, and sentences that only make sense inside the vault. Propose the change; do not make it silently.
+Read the text before you show it. Point out sensitive remarks about people (health, absence, performance), names that do not belong on a shared page, and sentences that only make sense inside the vault. Propose the change; do not make it silently, and do not put it in the preview: the preview holds one text, the one a yes publishes.
 
 For an update with a connector, read the page now and compare its version with the register. Newer in the wiki: say that the update would replace a change someone made there.
 
 ## Step 2: preview, then pause
 
-Show, in the message itself: new page or update (with address), space and parent, the title, the full text in a code block, and what was taken out. Ask for a yes for this one write. A change to the text, however small, means a new preview and a new yes.
+Show, in the message itself: new page or update (with address), space and parent, the title, the full text in a code block, and what was taken out. Ask for a yes for this one write. A yes means exactly the text shown; a proposed change is an option beside it, never what a plain yes publishes. A change to the text, however small, means a new preview and a new yes.
 
 **Level below 3, or no write tool in the session:** give the same title and text to paste into the wiki, say in one line why, and write nothing anywhere.
 
