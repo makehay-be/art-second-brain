@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (2026-12-24)
+
+- With the pi-cadence module, `pi-objectives` writes the objectives and the result of a PI in the folder of that PI, and extends its note.
+- The result of a PI has an `## Objectives` heading; the predictability calculation is worded unambiguously (all actual value ÷ planned committed value); closing writes nothing before consent.
+
 ## 0.1.6 (2026-12-24)
 
 - A skill asks for consent in plain text below its full proposal, not with a question dialog that can hide it.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 (2026-12-24)
+
+- With the pi-cadence module, `report` and the export take a PI or an iteration as their period (`--pi`, `--iteration`).
+
 ## 0.3.0 (2026-12-24)
 
 - New skill `show`: draws a day as a timeline and a week as a treemap, as an SVG file that the daily or weekly note shows.

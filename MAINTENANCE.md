@@ -9,6 +9,7 @@ Some files exist in more than one place. The source is always in `shared/`; `scr
 | `shared/scripts/kit_contract.py` | `plugins/*/scripts/kit_contract.py` |
 | `shared/scripts/scaffold.py` | `plugins/*/scripts/scaffold.py` |
 | `shared/scripts/journal.py` | `plugins/*/scripts/journal.py` (used by `asb-journal`, `asb-meetings` and `asb-time`) |
+| `shared/scripts/pi_calendar.py` | `plugins/*/scripts/pi_calendar.py` (used by `asb-pi-cadence`, `asb-time` and `asb-role-po`) |
 | `shared/references/workflow.md` | `plugins/*/references/workflow.md` |
 | `plugins/asb-role-architect/assets/vault-both-roles/` | `plugins/asb-role-po/assets/vault-both-roles/` (identical by hand; scaffold keeps whichever lands first) |
 

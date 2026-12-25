@@ -686,6 +686,167 @@ class TimeTests(unittest.TestCase):
         self.assertEqual(len(set(tv.pick_colours(["p0", "p8", "p16", "a", "b"], order).values())), 5)
 
 
+PI = PLUGINS / "asb-pi-cadence"
+import pi_calendar as pc  # noqa: E402
+
+
+class PiCadenceTests(unittest.TestCase):
+    MONDAY = dt.date(2027, 1, 11)
+
+    def setUp(self):
+        self.vault = build_vault(["po"])
+        note = kc.find_config(self.vault)
+        raw = kc.extract_block(note.read_text(encoding="utf-8"))
+        kc.add_to_raw(raw, module="pi-cadence")
+        kc.write_raw(note, raw)
+        self.cfg = kc.load(self.vault)
+        sc.apply(self.vault, sc.collect(self.cfg, PI / "assets" / "vault", []))
+
+    def add(self, name="PI-1", start=None, write=True, count=5, weeks=2, ip=True):
+        return pc.add(self.vault, self.cfg, name, start or self.MONDAY, count, weeks, ip, write)
+
+    def test_scaffold(self):
+        self.assertIsNone(LEFTOVER.search(all_text(self.vault)))
+        self.assertEqual(pc.load(self.vault, self.cfg), ([], []), "the PI area hub is not a PI")
+        conv = build_vault([], {"modules": {"pi-cadence": True}}) / "90_Meta" / "Conventions.md"
+        self.assertIn("| PI note |", conv.read_text(encoding="utf-8"))
+
+    def test_preview_then_write(self):
+        out = self.add(write=False)
+        self.assertEqual((out["note"], out["written"], out["start_day"], out["end"]),
+                         ("create", False, "Monday", "2027-03-21"))
+        self.assertEqual([r["label"] for r in out["iterations"]], ["1", "2", "3", "4", "IP"])
+        self.assertFalse((self.vault / out["path"]).exists())
+        self.add()
+        text = (self.vault / "20_Areas" / "PI" / "PI-1" / "PI-1.md").read_text(encoding="utf-8")
+        self.assertIn("| IP | 2027-03-08 | 2027-03-21 |", text)
+        self.assertNotIn("{{", text)
+        again = self.add(start=dt.date(2028, 1, 3))
+        self.assertEqual((again["note"], again["written"], again["iterations"][0]["start"]),
+                         ("exists", False, "2027-01-11"))
+
+    def test_other_lengths_and_overlap(self):
+        self.add()
+        out = self.add("PI-2", dt.date(2027, 3, 15), write=False, count=4, weeks=3, ip=False)
+        self.assertEqual([r["label"] for r in out["iterations"]], ["1", "2", "3", "4"])
+        self.assertEqual((out["end"], out["overlaps"]), ("2027-06-06", ["PI-1"]))
+        with self.assertRaisesRegex(kc.ContractError, "1 to 12"):
+            self.add("PI-3", count=0)
+        for name in ("", "PI", "a/b", "a|b", ".hidden", " PI-4"):
+            with self.subTest(name=name), self.assertRaisesRegex(kc.ContractError, "cannot be the name"):
+                self.add(name)
+
+    def test_extends_the_note_of_an_earlier_close(self):
+        folder = self.vault / "20_Areas" / "Product-Owner" / "ART-coordination" / "PI-9"
+        folder.mkdir(parents=True)
+        note = folder / "PI-9.md"
+        body = "---\ntype: moc\nupdated: 2026-01-01\n---\n\n# PI-9\n\n## Predictability\n\n80%\n"
+        note.write_text(body, encoding="utf-8")
+        self.assertEqual(pc.pi_folder(self.vault, self.cfg, "PI-9").as_posix(),
+                         "20_Areas/Product-Owner/ART-coordination/PI-9")
+        out = self.add("PI-9")
+        self.assertEqual(out["note"], "extend")
+        text = note.read_text(encoding="utf-8")
+        self.assertIn("## Predictability\n\n80%\n\n## Iterations\n\n| Iteration |", text)
+        self.assertIn(f"updated: {dt.date.today().isoformat()}", text)
+        self.assertEqual([p["name"] for p in pc.load(self.vault, self.cfg)[0]], ["PI-9"])
+
+    def test_area_note_links_every_pi(self):
+        hub = self.vault / "20_Areas" / "PI" / "PI.md"
+        self.add()
+        text = hub.read_text(encoding="utf-8")
+        self.assertIn("## Program Increments\n\n- [[PI-1]]\n", text)
+        hub.write_text(text.replace("- [[PI-1]]\n", ""), encoding="utf-8")
+        self.assertEqual(self.add("PI-2", dt.date(2027, 4, 5), write=False)["hub_links"], ["PI-1", "PI-2"])
+        self.add("PI-2", dt.date(2027, 4, 5))
+        self.add("PI-3", dt.date(2027, 7, 5))
+        self.assertIn("- [[PI-1]]\n- [[PI-2]]\n- [[PI-3]]\n", hub.read_text(encoding="utf-8"))
+
+    def test_names_pis_without_a_calendar(self):
+        folder = self.vault / "20_Areas" / "Product-Owner" / "ART-coordination" / "PI-9"
+        folder.mkdir(parents=True)
+        (folder / "PIO-PI-9-1-x.md").write_text("x", encoding="utf-8")
+        self.assertEqual(self.add(write=False)["without_calendar"], ["PI-9"])
+        self.add()
+        self.assertEqual(pc.status(self.vault, self.cfg, self.MONDAY)["without_calendar"], ["PI-9"])
+
+    def test_one_note_per_name(self):
+        (self.vault / "10_Projects" / "PI-1.md").write_text("x", encoding="utf-8")
+        with self.assertRaisesRegex(kc.ContractError, "already exists"):
+            self.add()
+
+    def test_status(self):
+        self.add()
+        self.add("PI-2", dt.date(2027, 4, 5))
+        s = pc.status(self.vault, self.cfg, dt.date(2027, 1, 27))
+        self.assertEqual((s["pi"]["name"], s["pi"]["day"], s["pi"]["days"]), ("PI-1", 17, 70))
+        self.assertEqual(s["iteration"], {"label": "2", "start": "2027-01-25", "end": "2027-02-07", "day": 3,
+                                          "days": 14, "days_left": 11, "weekdays_left": 7})
+        self.assertEqual(s["next_iteration"]["label"], "3")
+        last = pc.status(self.vault, self.cfg, dt.date(2027, 3, 21))
+        self.assertEqual((last["iteration"]["label"], last["iteration"]["days_left"], last["next_iteration"],
+                          last["next_pi"]["name"]), ("IP", 0, None, "PI-2"))
+        between = pc.status(self.vault, self.cfg, dt.date(2027, 3, 25))
+        self.assertEqual((between["pi"], between["previous_pi"]["name"], between["next_pi"]["name"]),
+                         (None, "PI-1", "PI-2"))
+
+    def test_edited_table(self):
+        self.add()
+        note = self.vault / "20_Areas" / "PI" / "PI-1" / "PI-1.md"
+        text = note.read_text(encoding="utf-8")
+        note.write_text(text.replace("| 2 | 2027-01-25 |", "| 2 | 2027-02-01 |"), encoding="utf-8")
+        s = pc.status(self.vault, self.cfg, dt.date(2027, 1, 27))
+        self.assertEqual((s["iteration"], s["previous_iteration"]["label"], s["next_iteration"]["label"]),
+                         (None, "1", "2"))
+        for old, new, reason in (("2027-01-25", "25/01", "must be dates"), ("2027-01-25", "2027-01-20", "starts before"),
+                                 ("| 2 |", "| 1 |", "twice"), ("2027-02-07", "2027-01-01", "before the start")):
+            with self.subTest(reason=reason):
+                note.write_text(text.replace(old, new), encoding="utf-8")
+                pis, problems = pc.load(self.vault, self.cfg)
+                self.assertEqual(pis, [])
+                self.assertRegex(problems[0], rf"PI-1\.md, line \d+: .*{reason}")
+
+    def test_period_and_module_off(self):
+        self.add()
+        day = dt.date(2027, 2, 9)
+        self.assertEqual(pc.period(self.vault, self.cfg, "current", None, day),
+                         (self.MONDAY, dt.date(2027, 3, 21), {"pi": "PI-1"}))
+        self.assertEqual(pc.period(self.vault, self.cfg, "current", "current", day)[2], {"pi": "PI-1", "iteration": "3"})
+        self.assertEqual(pc.period(self.vault, self.cfg, "pi-1", "ip", day)[:2], (dt.date(2027, 3, 8), dt.date(2027, 3, 21)))
+        for args, reason in ((("current", None, dt.date(2028, 1, 1)), "Known: PI-1"),
+                             (("PI-7", None, day), "no calendar"), (("PI-1", "9", day), "Iterations: 1, 2, 3, 4, IP")):
+            with self.subTest(reason=reason), self.assertRaisesRegex(kc.ContractError, reason):
+                pc.period(self.vault, self.cfg, *args)
+        with self.assertRaisesRegex(kc.ContractError, "asb-pi-cadence:setup"):
+            pc.period(self.vault, kc.load(build_vault([])), "current", None, day)
+
+    def test_time_report_of_an_iteration(self):
+        add_journal(self.vault)
+        note = kc.find_config(self.vault)
+        raw = kc.extract_block(note.read_text(encoding="utf-8"))
+        kc.add_to_raw(raw, module="time")
+        kc.write_raw(note, raw)
+        sc.apply(self.vault, sc.collect(kc.load(self.vault), TIME / "assets" / "vault", []))
+        self.add()
+        cfg = kc.load(self.vault)
+        for date, line in ((self.MONDAY, "- 1h in [for:: [[Overhead]]]"),
+                           (dt.date(2027, 1, 25), "- 2h out [for:: [[Overhead]]]")):
+            path = self.vault / jn.new_note(self.vault, cfg, date, False)["path"]
+            path.write_text(path.read_text(encoding="utf-8") + f"\n## Time\n\n{line}\n", encoding="utf-8")
+
+        def run(*args):
+            return subprocess.run([sys.executable, str(TIME / "scripts" / "bookings.py"), *args,
+                                   "--vault", str(self.vault)], capture_output=True, text=True)
+
+        r = run("report", "--iteration", "1", "--date", "2027-01-27")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(r.stdout)
+        self.assertEqual((out["pi"], out["iteration"], out["from"], out["to"], out["minutes"]),
+                         ("PI-1", "1", "2027-01-11", "2027-01-24", 60))
+        self.assertEqual(len(run("export", "--pi", "PI-1").stdout.splitlines()), 3)
+        self.assertIn("without --week", run("report", "--pi", "--week").stderr)
+
+
 class GuardTests(unittest.TestCase):
     HOOK = PLUGINS / "asb-core" / "hooks" / "guard_obsidian_cli.py"
 

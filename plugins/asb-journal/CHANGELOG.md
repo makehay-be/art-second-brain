@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8 (2026-12-24)
+
+- Updated shared scripts.
+
 ## 0.1.7 (2026-12-24)
 
 - A skill asks for consent in plain text below its full proposal, not with a question dialog that can hide it.
