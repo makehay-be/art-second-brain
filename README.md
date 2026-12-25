@@ -4,6 +4,8 @@ A modular Obsidian second brain for **SAFe Product Owners and System Architects*
 
 Start with nothing but a clean vault structure. Add a role, a journal, meeting processing, time tracking, connectors to your backlog and wiki tools, or an always-on server **only when you want them**. Every integration also works by hand: no connector is ever required.
 
+New to the suite? Follow the [how-to guide](docs/how-to.md), from installing to a normal week.
+
 ## Install
 
 ```sh
@@ -14,6 +16,8 @@ claude plugin install asb-role-po@art-second-brain --scope local
 claude plugin install asb-journal@art-second-brain --scope local          # optional
 claude plugin install asb-meetings@art-second-brain --scope local         # optional
 claude plugin install asb-time@art-second-brain --scope local             # optional, needs asb-journal
+claude plugin install asb-pi-cadence@art-second-brain --scope local       # optional
+claude plugin install asb-ledger@art-second-brain --scope local           # optional
 claude plugin install asb-connector-calendar@art-second-brain --scope local   # optional
 claude plugin install asb-connector-confluence@art-second-brain --scope local # optional
 claude plugin install asb-connector-ado@art-second-brain --scope local        # optional
@@ -28,6 +32,8 @@ Then, in a Claude Code session in your vault folder:
 /asb-journal:setup            # if you want daily and weekly notes
 /asb-meetings:setup           # if you want to process meeting notes
 /asb-time:setup               # if you want to book time, after the journal
+/asb-pi-cadence:setup         # if you want PIs and iterations on a calendar
+/asb-ledger:setup             # if you report time per cost account
 /asb-connector-calendar:setup # if you want your meetings from the calendar
 /asb-connector-confluence:setup  # if your wiki is Confluence
 /asb-connector-ado:setup      # if your backlog lives in Azure DevOps

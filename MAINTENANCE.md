@@ -38,6 +38,7 @@ The pre-commit hook runs only the two fast checks, lint-leaks and twins.
 ## Diagrams
 
 - **ArchiMate views** (`docs/img/module-graph`, `docs/img/skill-runtime`): edit the JSON spec, then run the [archimate-kit](https://github.com/makehay-be/archimate-kit) plugin (`/archimate-kit:view`, script mode `--view`, Python 3.11 or newer) from `docs/img/`. The repository overlay `.archimate-kit/house-rules.md` supplies the extra nesting rules. Update the README block between the `archimate-kit` markers by hand (image, layout comment with the metrics line, English legend).
+- **How-to guide** (`docs/how-to.md`): its views are `docs/img/howto-*.json`, drawn the same way. The two sample pictures (`howto-sample-*.svg`) are output of `bookings.py draw` on a vault with invented data. Change the guide when a skill, command or level changes.
 - **Plain diagrams** (`integration-levels`, `config-precedence`): `python3 scripts/diagrams.py`.
 - When a module becomes available, move it in `module-graph.json` from the *Planned* to the *Available* grouping.
 
