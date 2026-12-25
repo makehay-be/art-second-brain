@@ -13,7 +13,7 @@ It needs a signed-in `claude` command and uses your Claude usage.
 
 It writes only below --out (default: a new temporary folder) and keeps vaults
 and transcripts there. The sessions may run `python3`, and may edit files in
-their own vault. Exit code 1 when a scenario fails.
+their own vault; in auto mode, Claude's classifier decides instead. Exit code 1 when a scenario fails.
 """
 from __future__ import annotations
 
@@ -133,7 +133,7 @@ def parse_stream(out: str) -> dict:
 
 def ask(prompt: str, session: str, vault: Path, plugin_dirs: list[Path], a) -> dict:
     cmd = [a.claude, "-p", prompt, "--output-format", "stream-json", "--verbose",
-           "--permission-mode", "acceptEdits", "--allowedTools", TOOLS,
+           "--permission-mode", a.permission_mode, "--allowedTools", TOOLS,
            "--strict-mcp-config"]
     if not a.user_settings:
         cmd += ["--setting-sources", "project,local"]
@@ -149,10 +149,11 @@ def ask(prompt: str, session: str, vault: Path, plugin_dirs: list[Path], a) -> d
     except subprocess.TimeoutExpired:
         return {**parse_stream(""), "error": f"no answer within {a.timeout} seconds"}
     turn = parse_stream(r.stdout)
-    if turn["mode"] not in ("", "acceptEdits"):
+    if turn["mode"] not in ("", a.permission_mode):
         a.blocked.set()
-        return {**turn, "error": f"the session started in permission mode '{turn['mode']}', not 'acceptEdits', so "
-                                 "its writes are refused. Run the script in a normal terminal."}
+        return {**turn, "error": f"the session started in permission mode '{turn['mode']}', not "
+                                 f"'{a.permission_mode}', so writes may be refused. Inside a Remote Control "
+                                 "session, use --permission-mode auto; otherwise run in a normal terminal."}
     if r.returncode and (not turn["error"] or turn["error"] == "no result line"):
         turn["error"] = (r.stderr or r.stdout).strip()[-500:] or f"exit code {r.returncode}"
     return turn
@@ -214,7 +215,7 @@ def report(rows: list[dict], a) -> str:
     commit = git("rev-parse", "--short", "HEAD") or "unknown"
     if git("status", "--porcelain", "--", "."):
         commit += " with uncommitted changes"
-    lines = [f"# Trial run, {dt.datetime.now():%Y-%m-%d %H:%M}", "", f"Plugins: commit {commit}.", ""]
+    lines = [f"# Trial run, {dt.datetime.now():%Y-%m-%d %H:%M}", "", f"Plugins: commit {commit}. Permission mode: {a.permission_mode}.", ""]
     for row in rows:
         lines.append(f"- **{row['state']}** {row['name']}")
         lines += [f"  - {p}" for p in row["problems"]]
@@ -235,6 +236,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--out", type=Path, help="empty or new folder for vaults, transcripts and report")
     ap.add_argument("--plugins", type=Path, default=ROOT / "plugins", help="plugins folder under test")
     ap.add_argument("--model")
+    ap.add_argument("--permission-mode", choices=("acceptEdits", "auto"), default="acceptEdits",
+                    help="auto when this runs inside a session that is held to auto mode")
     ap.add_argument("--timeout", type=int, default=900, help="seconds per turn")
     ap.add_argument("--claude", default=os.environ.get("CLAUDE_BIN", "claude"))
     ap.add_argument("--user-settings", action="store_true",

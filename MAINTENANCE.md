@@ -45,7 +45,7 @@ The marketplace serves `main`, so test a branch from a clone of your own: check 
 
 `python3 scripts/trial.py` runs the skills headless in freshly built test vaults and checks the files: at every consent question nothing may have changed, and after the yes the expected notes and links must be there. Run it on a branch before opening its pull request, then look at the notes in Obsidian and read the answers for wording; neither is checked.
 
-It needs a signed-in `claude` command and uses your Claude usage, so it is not part of `check.py` or CI. `-k <text>` picks scenarios, `--dry-run` only builds the vaults, `--plugins <dir>` tests another clone. Vaults, one transcript per prompt and `report.md` end up in the folder the script names. The sessions may run `python3` without asking.
+It needs a signed-in `claude` command and uses your Claude usage, so it is not part of `check.py` or CI. `-k <text>` picks scenarios, `--dry-run` only builds the vaults, `--plugins <dir>` tests another clone. Vaults, one transcript per prompt and `report.md` end up in the folder the script names. The sessions may run `python3` without asking. Started from inside a Remote Control session, add `--permission-mode auto`.
 
 A change in behaviour adds or updates a scenario in `tests/trial/scenarios.py`. Model answers vary: run a failed scenario again (`-k`) before treating it as a bug.
 
