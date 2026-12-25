@@ -194,6 +194,9 @@ class DayTests(unittest.TestCase):
         self.assertIn("- 2027-03-15 08:30 · calendar · created a block\n"
                       "- 2027-03-15 08:30 · calendar · created another\n", text)
         self.assertEqual(text.count("# Connector log"), 1)
+        self.assertIn("status: active\ncreated: 2027-03-15\nupdated: 2027-03-15\n", text)
+        wl.append(self.vault, self.cfg, "calendar", "later", dt.datetime(2027, 3, 16, 9))
+        self.assertIn("\nupdated: 2027-03-16\n", note.read_text(encoding="utf-8"))
 
 
 class GuardTests(unittest.TestCase):

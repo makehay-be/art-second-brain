@@ -20,4 +20,4 @@
 
 - [x] 4.1 Unit tests
 - [x] 4.2 lint-leaks, build check, spec and plugin validation
-- [ ] 4.3 Trial run of the skills in a session
+- [x] 4.3 Trial run of the skills in a session, levels 2 and 3 against a stand-in server
