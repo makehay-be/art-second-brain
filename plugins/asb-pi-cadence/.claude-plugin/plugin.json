@@ -1,7 +1,7 @@
 {
   "name": "asb-pi-cadence",
   "displayName": "ART second brain: PI cadence",
-  "version": "0.1.1",
+  "version": "0.1.5",
   "description": "The calendar of Program Increments and iterations: one hub note per PI, and where the train is today. Skills: setup, new-pi, status.",
   "author": {
     "name": "Make Hay"

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.4 (2026-12-25)
+
+- Shared code of the connectors added; no change in behaviour.
+
+## 0.5.3 (2026-12-25)
+
+- Shared scripts: the Confluence connector is a known module, with the write rule and the write log of the connectors.
+
+## 0.5.2 (2026-12-25)
+
+- Updated shared files (calendar connector).
+
+## 0.5.1 (2026-12-25)
+
+- Updated shared scripts: switching a module or role on also sets `updated` in Kit-Config.
+
 ## 0.5.0 (2026-12-25)
 
 - With the ledger module, a booking carries its account (`[ledger:: …]`), the report gets a table per account with guardrails, and the export a last column.

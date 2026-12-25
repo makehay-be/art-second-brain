@@ -1,0 +1,20 @@
+{
+  "name": "asb-connector-calendar",
+  "displayName": "ART second brain: calendar",
+  "version": "0.1.2",
+  "description": "Puts the meetings of a day from an .ics file or a calendar connector in the daily note, shows the free slots, and can create a focus block after consent. Skills: setup, day, focus.",
+  "author": {
+    "name": "Make Hay"
+  },
+  "repository": "https://github.com/makehay-be/art-second-brain",
+  "license": "GPL-3.0-or-later",
+  "keywords": [
+    "obsidian",
+    "safe",
+    "calendar",
+    "ics"
+  ],
+  "dependencies": [
+    "asb-core"
+  ]
+}

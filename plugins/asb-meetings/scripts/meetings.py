@@ -4,6 +4,9 @@
     meetings.py files [--vault DIR]
         Lists the meeting files in the inbox capture folder as JSON, with the
         notes that already refer to each one (`processed_in`).
+    meetings.py seen REFERENCE [--vault DIR]
+        Lists the notes that hold a reference, such as the id of a meeting in a
+        note tool, so that it is not processed twice.
     meetings.py read FILE
         Prints a text, Markdown or subtitle file as plain text. Subtitles lose
         their cue numbers and times; speaker names stay.
@@ -84,15 +87,28 @@ def meetings_folder(vault: Path, cfg: kc.Config) -> Path:
     return vault / cfg.folders["resources"] / "Meetings"
 
 
+def note_texts(vault: Path, cfg: kc.Config) -> list[tuple[str, str]]:
+    """The notes a processed meeting can be in, as (path, text)."""
+    folders = [meetings_folder(vault, cfg)]
+    if cfg.enabled("journal"):
+        folders.append(vault / cfg.folders["journal"])
+    return [(str(n.relative_to(vault)), n.read_text(encoding="utf-8", errors="replace"))
+            for folder in folders for n in sorted(folder.rglob("*.md"))]
+
+
+def seen(vault: Path, cfg: kc.Config, reference: str) -> list[str]:
+    reference = reference.strip()
+    if not reference:
+        raise kc.ContractError("give the id of the meeting")
+    whole = re.compile(rf"(?<![\w-]){re.escape(reference)}(?![\w-])")
+    return [rel for rel, text in note_texts(vault, cfg) if whole.search(text)]
+
+
 def files(vault: Path, cfg: kc.Config) -> list[dict]:
     capture = vault / cfg.folders["inbox"] / "capture"
     found = sorted(p for p in capture.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED
                    and not any(part.startswith(".") for part in p.relative_to(capture).parts))
-    folders = [meetings_folder(vault, cfg)]
-    if cfg.enabled("journal"):
-        folders.append(vault / cfg.folders["journal"])
-    notes = [(str(n.relative_to(vault)), n.read_text(encoding="utf-8", errors="replace"))
-             for folder in folders for n in sorted(folder.rglob("*.md"))]
+    notes = note_texts(vault, cfg)
     rows = []
     for p in found:
         # Obsidian writes a link to a Markdown file without its suffix.
@@ -138,12 +154,13 @@ def new_note(vault: Path, cfg: kc.Config, title: str, day: dt.date) -> dict:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    lst, rd, day, note = (sub.add_parser(n) for n in ("files", "read", "day", "note"))
+    lst, sn, rd, day, note = (sub.add_parser(n) for n in ("files", "seen", "read", "day", "note"))
+    sn.add_argument("reference")
     rd.add_argument("file", type=Path)
     note.add_argument("--title", required=True)
     for p in (day, note):
         p.add_argument("--date", type=dt.date.fromisoformat, default=dt.date.today())
-    for p in (lst, day, note):
+    for p in (lst, sn, day, note):
         p.add_argument("--vault")
     a = ap.parse_args(argv)
     try:
@@ -156,6 +173,8 @@ def main(argv: list[str]) -> int:
             raise kc.ContractError("module 'meetings' is not enabled. Run /asb-meetings:setup first.")
         if a.cmd == "files":
             out = files(vault, cfg)
+        elif a.cmd == "seen":
+            out = seen(vault, cfg, a.reference)
         elif a.cmd == "note":
             out = new_note(vault, cfg, a.title, a.date)
         elif cfg.enabled("journal"):

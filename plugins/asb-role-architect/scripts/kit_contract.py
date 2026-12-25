@@ -23,6 +23,7 @@ import json
 import re
 import sys
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 CONFIG_NOTE = "Kit-Config.md"
@@ -35,7 +36,7 @@ MODULES = (
     "connector-ado", "connector-confluence", "connector-calendar", "server",
 )
 # Modules that exist as plugins today. The others are planned.
-AVAILABLE_MODULES: tuple[str, ...] = ("journal", "meetings", "ledger", "time", "pi-cadence")
+AVAILABLE_MODULES: tuple[str, ...] = ("journal", "meetings", "ledger", "time", "pi-cadence", "connector-calendar", "connector-confluence", "connector-ado")
 INTEGRATIONS = ("meetings", "ado", "confluence", "calendar")
 LEVELS = {
     0: "manual (paste into the chat)",
@@ -281,7 +282,18 @@ def write_raw(note: Path, raw: dict) -> None:
     new, n = BLOCK_RE.subn(lambda _: block, text, count=1)
     if n != 1:
         raise ContractError(f"no ```kit-config block found in {note}")
+    if new != text:
+        new = _touch(new, raw.get("fields", {}).get("updated", "updated"))
     note.write_text(new, encoding="utf-8")
+
+
+def _touch(text: str, key: str) -> str:
+    """Sets the date of the last change in the frontmatter, when there is one."""
+    head = re.match(r"---\n.*?\n---\n", text, re.S)
+    if not head:
+        return text
+    line = re.compile(rf"^({re.escape(key)}:)[^\n]*$", re.M)
+    return line.sub(lambda m: f"{m[1]} {date.today().isoformat()}", head[0], count=1) + text[head.end():]
 
 
 def _resolve_vault(arg: str | None) -> Path:
