@@ -40,9 +40,9 @@ ITEMS
 
   A field the source has but that is empty is `""` (`false` for acceptance criteria). A field the source does not give is left out, so that it is reported as unknown: never fill in a guess. Put no names of people in it.
 
-Add `--iteration <name>` when the user named one or the backlog tool gave one, `--start` and `--end` with the dates of the backlog tool or those the user gives, and `--date` for another day than today.
+Add `--iteration <name>` only when the user named it or the backlog tool gave it as the iteration of that day. **Never pick one yourself**, also not when one looks like the running one: run without it and let the script say whether there is a choice. Add `--start` and `--end` with the dates of the backlog tool or those the user gives, and `--date` for another day than today.
 
-- `choose` in the answer: the data holds several iterations; ask which one and run again with `--iteration`.
+- `choose` in the answer: the data holds several iterations. Name them, ask which one and end your turn there, without figures; then run again with `--iteration`.
 - `dates.source` empty: no dates are known. Give the rest and say that the days left are unknown; name `/asb-pi-cadence:new-pi` when that module is on.
 
 ## Step 3: answer

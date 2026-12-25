@@ -340,6 +340,14 @@ SCENARIOS = [
         pause("/asb-role-po:iteration-check Sprint 1, which runs from 2027-01-04 to 2027-01-15. Take 2027-01-06 as "
               "today and the export in the capture folder.", says(r"\b502\b"), says(r"\b503\b")),
     ]),
+    Scenario("iteration-check-asks", plugins("role-po"), base={"roles": ["po"], "levels": {"ado": 1}},
+             files={"00_Inbox/capture/sprints.csv": (
+                 "ID,Work Item Type,Title,State,Story Points,Iteration Path\n"
+                 "601,User Story,Book a slot,Active,5,Portal\\Sprint 1\n"
+                 "602,User Story,Cancel a slot,New,3,Portal\\Sprint 2\n")}, steps=[
+        # no table: with two iterations in the data it asks first
+        pause("hoe staat onze sprint ervoor?", says(r"Sprint 1"), says(r"Sprint 2"), says(r"\A(?![\s\S]*\n\s*\|)")),
+    ]),
     Scenario("iteration-check-connector", plugins("role-po", "connector-ado"),
              base={"roles": ["po"], "modules": ["connector-ado"], "levels": {"ado": 2}},
              servers={"ado": "ado_server.py"},
