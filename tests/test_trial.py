@@ -87,6 +87,14 @@ class TrialTests(unittest.TestCase):
         self.assertLess(text.index("/asb-core:capture"), text.index("Running (step): capture 1/1"))
         self.assertRegex(text, r"\[1/1\] capture \.+ OK\n")
 
+    def test_screen_only_counts_the_warnings(self):
+        rows = [{"name": "capture", "state": "ok", "problems": [], "warnings": ["turn 1: denied Bash: x"], "cost": 0}]
+        a = SimpleNamespace(plugins=ROOT / "plugins", permission_mode="acceptEdits")
+        self.assertIn("denied Bash: x", trial.report(rows, a))
+        screen = trial.report(rows, a, screen=True)
+        self.assertNotIn("denied Bash", screen)
+        self.assertIn("1 commands were refused", screen)
+
 
 if __name__ == "__main__":
     unittest.main()

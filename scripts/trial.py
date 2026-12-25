@@ -275,7 +275,8 @@ def run_scenario(scenario, a) -> dict:
     return row
 
 
-def report(rows: list[dict], a) -> str:
+def report(rows: list[dict], a, screen: bool = False) -> str:
+    """The text of report.md; on screen the warnings are only counted."""
     def git(*args: str) -> str:
         r = subprocess.run(["git", "-C", str(a.plugins), *args], capture_output=True, text=True)
         return r.stdout.strip() if r.returncode == 0 else ""
@@ -285,9 +286,14 @@ def report(rows: list[dict], a) -> str:
         commit += " with uncommitted changes"
     lines = [f"# Trial run, {dt.datetime.now():%Y-%m-%d %H:%M}", "", f"Plugins: commit {commit}. Permission mode: {a.permission_mode}.", ""]
     for row in rows:
+        if screen and not row["problems"]:  # the line of the run already said so
+            continue
         lines.append(f"- **{row['state']}** {row['name']}")
         lines += [f"  - {p}" for p in row["problems"]]
-        lines += [f"  - warning, {w}" for w in row["warnings"]]
+        if not screen:
+            lines += [f"  - warning, {w}" for w in row["warnings"]]
+    if screen and (warnings := sum(len(r["warnings"]) for r in rows)):
+        lines += ["", f"{warnings} commands were refused and the sessions went another way; details in report.md."]
     count = {s: sum(r["state"] == s for r in rows) for s in ("ok", "failed", "skipped", "built")}
     lines += ["", ", ".join(f"{n} {s}" for s, n in count.items() if n)
               + f". Reported cost: ${sum(r['cost'] for r in rows):.2f}.",
@@ -345,7 +351,7 @@ def main(argv: list[str]) -> int:
     text = report(rows, a)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "report.md").write_text(text, encoding="utf-8")
-    print(f"\n{text}\nReport, vaults and transcripts: {a.out}")
+    print(f"\n{report(rows, a, screen=True)}\nReport, vaults and transcripts: {a.out}")
     return 1 if a.blocked.is_set() or any(r["state"] == "failed" for r in rows) else 0
 
 
