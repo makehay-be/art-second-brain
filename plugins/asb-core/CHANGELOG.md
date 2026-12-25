@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.10 (2026-12-25)
+
+- Updated shared files (calendar connector).
+
 ## 0.2.9 (2026-12-24)
 
 - `setup` names Folder Notes also when there is nothing to create.

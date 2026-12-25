@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6 (2026-12-25)
+
+- `process` fills a meeting heading that the calendar connector put in the daily note.
+- Updated shared files (calendar connector).
+
 ## 0.1.5 (2026-12-24)
 
 - A skill asks for consent in plain text below its full proposal, not with a question dialog that can hide it.

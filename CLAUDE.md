@@ -14,7 +14,7 @@ A modular Obsidian second brain for SAFe Product Owners and System Architects, s
 
 ## Status
 
-- Available: `asb-core`, `asb-role-architect`, `asb-role-po`, `asb-journal`, `asb-meetings`, `asb-time`.
-- Planned, in this order: `pi-cadence` and `ledger`, then the connectors, then `server`. See [docs/modules.md](docs/modules.md).
-- All skills have been tried in a real session, meetings with the journal off included.
+- Available: `asb-core`, `asb-role-architect`, `asb-role-po`, `asb-journal`, `asb-meetings`, `asb-time`, `asb-connector-calendar`.
+- Planned, in this order: `pi-cadence` and `ledger`, then the other connectors, then `server`. See [docs/modules.md](docs/modules.md).
+- All skills have been tried in a real session, meetings with the journal off included; the calendar connector is not yet.
 - A change in `openspec/changes/` stays open until the module has been tried in a session.

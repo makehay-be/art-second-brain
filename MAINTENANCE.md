@@ -9,7 +9,9 @@ Some files exist in more than one place. The source is always in `shared/`; `scr
 | `shared/scripts/kit_contract.py` | `plugins/*/scripts/kit_contract.py` |
 | `shared/scripts/scaffold.py` | `plugins/*/scripts/scaffold.py` |
 | `shared/scripts/journal.py` | `plugins/*/scripts/journal.py` (used by `asb-journal`, `asb-meetings` and `asb-time`) |
+| `shared/scripts/write_log.py` | `plugins/*/scripts/write_log.py` (used by the connectors) |
 | `shared/references/workflow.md` | `plugins/*/references/workflow.md` |
+| `shared/references/writes.md` | `plugins/*/references/writes.md` (used by the connectors) |
 | `plugins/asb-role-architect/assets/vault-both-roles/` | `plugins/asb-role-po/assets/vault-both-roles/` (identical by hand; scaffold keeps whichever lands first) |
 
 ## Leak gate

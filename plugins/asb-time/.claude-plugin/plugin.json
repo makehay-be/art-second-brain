@@ -1,7 +1,7 @@
 {
   "name": "asb-time",
   "displayName": "ART second brain: time",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Time bookings in the daily note on projects and areas, with day totals, planned versus actual shares, pictures of a day and a week, and an export block for a timesheet tool. Skills: setup, book, report, show.",
   "author": {
     "name": "Make Hay"

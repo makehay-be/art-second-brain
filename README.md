@@ -14,6 +14,7 @@ claude plugin install asb-role-po@art-second-brain --scope local
 claude plugin install asb-journal@art-second-brain --scope local          # optional
 claude plugin install asb-meetings@art-second-brain --scope local         # optional
 claude plugin install asb-time@art-second-brain --scope local             # optional, needs asb-journal
+claude plugin install asb-connector-calendar@art-second-brain --scope local   # optional
 ```
 
 Then, in a Claude Code session in your vault folder:
@@ -25,6 +26,7 @@ Then, in a Claude Code session in your vault folder:
 /asb-journal:setup            # if you want daily and weekly notes
 /asb-meetings:setup           # if you want to process meeting notes
 /asb-time:setup               # if you want to book time, after the journal
+/asb-connector-calendar:setup # if you want your meetings from the calendar
 ```
 
 `--scope local` keeps the skills active in this vault only. The role plugins depend on `asb-core` and install it automatically.
@@ -39,7 +41,8 @@ Then, in a Claude Code session in your vault folder:
 | `asb-journal` | available | Daily and weekly notes, seven markers (action, candidate, waiting-for, decision, question, risk, fact with subtypes) and open-point codes. Skills: `setup`, `daily`, `weekly`, `sweep`. |
 | `asb-meetings` | available | Turns pasted notes or a dropped transcript (text, Markdown, VTT, SRT, PDF) into a summary, decisions, actions, questions and risks. Skills: `setup`, `process`. |
 | `asb-time` | available | Time bookings in the daily note on projects and areas, day totals, planned versus actual, pictures of a day and a week, and an export block for a timesheet tool. Skills: `setup`, `book`, `report`, `show`. |
-| `ledger`, `pi-cadence`, `connector-*`, `server` | planned | See [docs/modules.md](docs/modules.md). |
+| `asb-connector-calendar` | available | The meetings of a day from an `.ics` file or a calendar connector into the daily note, free slots, and focus blocks after consent. Skills: `setup`, `day`, `focus`. |
+| `ledger`, `pi-cadence`, `connector-ado`, `connector-confluence`, `server` | planned | See [docs/modules.md](docs/modules.md). |
 
 With both roles, a **Shared** area appears for work that serves both, and for the tension between them.
 
@@ -51,7 +54,7 @@ Every module depends on `asb-core` and nothing else, except `asb-time`, which al
 
 <!-- archimate-kit: module-graph -->
 ![ART second brain: module graph](docs/img/module-graph.svg)
-<!-- layout: 838x580 · 3/7 straight lines · 0 crossings · 0 lines through boxes · 0 overlapping box pairs · 0 route overrides · nesting: 12 standard, 0 tolerated, 0 deviation, 0 open -->
+<!-- layout: 913x601 · 4/8 straight lines · 0 crossings · 0 lines through boxes · 0 overlapping box pairs · 0 route overrides · nesting: 12 standard, 0 tolerated, 0 deviation, 0 open -->
 
 > Notation: ArchiMate 3.2. Icon legend: [ArchiMate 3.2 Reference Cards (The Open Group, free PDF)](https://www.opengroup.org/sites/default/files/docs/downloads/n221p.pdf). Green = off-the-shelf software; blue = what this repository builds.
 <!-- /archimate-kit: module-graph -->
