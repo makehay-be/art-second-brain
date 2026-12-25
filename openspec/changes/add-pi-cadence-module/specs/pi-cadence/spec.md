@@ -36,6 +36,10 @@ The new-pi skill SHALL write one hub note for a PI with a table of its iteration
 - **WHEN** the PI already has a table of iterations
 - **THEN** the skill shows it and writes nothing
 
+#### Scenario: PI without a calendar
+- **WHEN** the vault holds a PI folder or PI objectives without a table of iterations
+- **THEN** the skill names that PI and does not say that there are no other PIs
+
 #### Scenario: Overlapping dates
 - **WHEN** the proposed dates overlap another PI
 - **THEN** the skill names that PI before asking for consent

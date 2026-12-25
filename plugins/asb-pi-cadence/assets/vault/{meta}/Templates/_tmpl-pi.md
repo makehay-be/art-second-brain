@@ -13,7 +13,7 @@
 # {{title}}
 
 > [!abstract] Program Increment
-> The calendar of this PI. The dates in the table below are what the skills use: change them here when the train changes them.
+> The calendar of this PI. The dates under Iterations are what the skills use: change them here when the train changes them.
 
 ## Iterations
 

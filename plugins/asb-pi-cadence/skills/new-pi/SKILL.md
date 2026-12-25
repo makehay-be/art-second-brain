@@ -27,7 +27,8 @@ On exit 2, stop and show the message. Use the folder names from the JSON.
 Add `--iterations N`, `--weeks N` or `--no-ip` as the user says. This writes nothing.
 
 - `note: exists`: the PI has a calendar already. Show its table and stop; the user changes dates in the note.
-- `overlaps` not empty: name those PIs before asking.
+- `overlaps` not empty: name those PIs before asking. Empty: no **calendar** overlaps; do not say that there are no other PIs.
+- `without_calendar` not empty: the vault has these PIs without iterations. Name them in one line and offer to add their calendar afterwards.
 - `start_day` is a weekend day: say so in one line.
 
 ## Step 3: pause

@@ -109,6 +109,19 @@ def load(vault: Path, cfg: kc.Config) -> tuple[list[dict], list[str]]:
     return pis, problems
 
 
+def without_calendar(vault: Path, cfg: kc.Config, pis: list[dict]) -> list[str]:
+    """PIs the vault already knows from their folder or objectives, but that have no iterations."""
+    have = {p["name"] for p in pis}
+    new_ones = vault / cfg.folders["areas"] / AREA
+    found = set()
+    for key in ("areas", "archive"):
+        for folder in (vault / cfg.folders[key]).rglob("*"):
+            if folder.is_dir() and folder.name not in have and (
+                    folder.parent == new_ones or any(folder.glob(f"PIO-{folder.name}-*.md"))):
+                found.add(folder.name)
+    return sorted(found)
+
+
 def pi_folder(vault: Path, cfg: kc.Config, name: str) -> Path:
     """The folder of a PI, relative to the vault: the existing one, or a new one under <areas>/PI."""
     if not name or name != name.strip() or name.startswith(".") or BAD_NAME.search(name) or name == AREA:
@@ -201,6 +214,7 @@ def add(vault: Path, cfg: kc.Config, name: str, start: dt.date, count: int, week
         "written": write, "start": first.isoformat(), "start_day": f"{first:%A}", "end": last.isoformat(),
         "iterations": _public(rows),
         "overlaps": [p["name"] for p in pis if p["name"] != name and p["start"] <= last and first <= p["end"]],
+        "without_calendar": [n for n in without_calendar(vault, cfg, pis) if n != name],
         "problems": problems,
     }
     if write:
@@ -238,7 +252,8 @@ def current_pi(pis: list[dict], day: dt.date) -> dict | None:
 
 def status(vault: Path, cfg: kc.Config, day: dt.date) -> dict:
     pis, problems = load(vault, cfg)
-    out = {"date": day.isoformat(), "known": [p["name"] for p in pis], "pi": None, "iteration": None,
+    out = {"date": day.isoformat(), "known": [p["name"] for p in pis],
+           "without_calendar": without_calendar(vault, cfg, pis), "pi": None, "iteration": None,
            "problems": problems}
     now = current_pi(pis, day)
     if not now:

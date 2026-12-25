@@ -751,6 +751,14 @@ class PiCadenceTests(unittest.TestCase):
         self.assertIn(f"updated: {dt.date.today().isoformat()}", text)
         self.assertEqual([p["name"] for p in pc.load(self.vault, self.cfg)[0]], ["PI-9"])
 
+    def test_names_pis_without_a_calendar(self):
+        folder = self.vault / "20_Areas" / "Product-Owner" / "ART-coordination" / "PI-9"
+        folder.mkdir(parents=True)
+        (folder / "PIO-PI-9-1-x.md").write_text("x", encoding="utf-8")
+        self.assertEqual(self.add(write=False)["without_calendar"], ["PI-9"])
+        self.add()
+        self.assertEqual(pc.status(self.vault, self.cfg, self.MONDAY)["without_calendar"], ["PI-9"])
+
     def test_one_note_per_name(self):
         (self.vault / "10_Projects" / "PI-1.md").write_text("x", encoding="utf-8")
         with self.assertRaisesRegex(kc.ContractError, "already exists"):

@@ -27,5 +27,6 @@ Answer the question asked first, in a few lines.
 - **Inside an iteration**: PI and iteration, "day N of M", the end date of both, what is left in days and weekdays, and the next iteration. Weekdays are Monday to Friday; public holidays are not taken into account, so say that once when you give weekdays.
 - **No iteration** (`iteration` empty, `pi` set): between two iterations; name both.
 - **No PI** (`pi` empty): name the PI before and the one after. `known` empty: name `/asb-pi-cadence:new-pi`.
+- `without_calendar` not empty and it matters for the question: name those PIs as having no iterations yet.
 - `problems` not empty: name each one; a PI with an error in its table is left out.
 - Other dates of a PI ("when does the IP iteration start"): read the table in its note (`pi.path`).
