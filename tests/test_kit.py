@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,6 +88,20 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout)["roles"], ["po"])
 
+
+    def test_enable_sets_the_date_of_the_configuration(self):
+        vault = build_vault([])
+        note = kc.find_config(vault)
+        old = re.sub(r"^updated: .*$", "updated: 2000-01-01", note.read_text(), flags=re.M)
+        note.write_text(old)
+        script = str(ROOT / "shared" / "scripts" / "kit_contract.py")
+        enable = [sys.executable, script, "enable", "--role", "po", "--vault", str(vault)]
+        subprocess.run(enable, capture_output=True, check=True)
+        new = note.read_text()
+        self.assertIn(f"updated: {date.today().isoformat()}", new)
+        note.write_text(new.replace(f"updated: {date.today().isoformat()}", "updated: 2000-01-01"))
+        subprocess.run(enable, capture_output=True, check=True)
+        self.assertIn("updated: 2000-01-01", note.read_text(), "nothing changed, so the date stays")
 
     def test_role_check_needs_the_role_setup(self):
         script = str(ROOT / "shared" / "scripts" / "kit_contract.py")

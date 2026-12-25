@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8 (2026-12-25)
+
+- Updated shared scripts: switching a module or role on also sets `updated` in Kit-Config.
+
 ## 0.1.7 (2026-12-25)
 
 - Updated shared scripts.
