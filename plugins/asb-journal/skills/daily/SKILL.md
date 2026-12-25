@@ -1,6 +1,6 @@
 ---
 name: daily
-description: "Creates or opens today's daily note from the vault template, shows the open actions, and adds what the user says as notes or marked lines (action, candidate, waiting-for, decision, question, risk, fact). Use when the user says 'start my day', 'open my daily note', 'note that we decided', 'add an action', 'I am waiting for', 'log this risk', or runs /asb-journal:daily."
+description: "Creates or opens today's daily note from the vault template, shows the open actions, and adds what the user says as notes or marked lines (action, candidate, waiting-for, decision, question, risk, fact). Use when the user says 'open my daily note', 'note that we decided', 'add an action', 'I am waiting for', 'log this risk', or runs /asb-journal:daily."
 argument-hint: "[YYYY-MM-DD] [text to add]"
 ---
 

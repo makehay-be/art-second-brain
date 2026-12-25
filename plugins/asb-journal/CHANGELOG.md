@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.16 (2026-12-25)
+
+- The phrase 'start my day' belongs to the day start of `asb-rhythm`.
+
 ## 0.1.15 (2026-12-25)
 
 - Shared code for reading bookings added; no change in behaviour.

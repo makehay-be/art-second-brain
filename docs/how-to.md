@@ -134,6 +134,7 @@ Add one module at a time and use it for a while. For each: install its plugin, t
 | Your calendar in the daily note | `asb-connector-calendar` | core |
 | Confluence pages in and out | `asb-connector-confluence` | core |
 | Azure DevOps backlog in and out | `asb-connector-ado` | core |
+| A day and week rhythm over the other modules | `asb-rhythm` | journal |
 
 A sensible order: core and your role, then journal, then meetings or time, then the rest.
 
@@ -183,9 +184,13 @@ The timeline of an invented day:
 
 ![Sample timeline of a day](img/howto-sample-day.svg)
 
+With `asb-rhythm` installed, one command walks you through the morning (`/asb-rhythm:day-start`, in Copilot `/day-start`) and one through the evening (`/day-close`). Each step is one of the skills above, only for the modules you switched on, and you can skip any of them.
+
 ### A week and a PI
 
 ![The skills of every week and every Program Increment](img/howto-rhythm.svg)
+
+With `asb-rhythm`, `/week-start` shows where the week stands and `/week-close` walks through the sweep, the weekly note and the time report.
 
 | Claude Code | GitHub Copilot | What you get |
 |---|---|---|

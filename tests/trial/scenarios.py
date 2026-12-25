@@ -269,6 +269,18 @@ SCENARIOS = [
         consent(contains(DAY_NOTE, r"^- 10:00-11:00 .*\[for:: \[\[[^\]]*PRJ-booking-portal[^\]]*\]\]"),
                 contains(DAY_NOTE, r"\[\[#Time\|booked\]\]"), links_resolve),
     ]),
+    Scenario("rhythm-day", plugins("journal", "time", "rhythm"), base=TIME, files=PROJECT, steps=[
+        step("/asb-rhythm:day-start 2027-01-04", exists(DAY_NOTE), says(r"(?i)step 1 of")),
+    ]),
+    Scenario("rhythm-day-close", plugins("journal", "time", "rhythm"), base=TIME, files=PROJECT, steps=[
+        pause("/asb-rhythm:day-close 2027-01-04"),
+        pause("From 9:00 to 10:30 I wrote the slot rules for the booking portal."),
+        consent(contains(DAY_NOTE, r"^- 09:00-10:30 .*PRJ-booking-portal")),
+    ]),
+    Scenario("rhythm-week", plugins("journal", "time", "rhythm"), base=TIME, files=BOOKINGS, steps=[
+        pause("/asb-rhythm:week-start 2027-01-11"),
+        pause("/asb-rhythm:week-close 2027-01-05", new_session=True),
+    ]),
     Scenario("time-report", plugins("journal", "time"), base=TIME, files=BOOKINGS, steps=[
         pause("/asb-time:report week of 2027-01-04", says(r"7h30|7:30|7[.,]5"), says(r"6h30|6:30|6[.,]5")),
     ]),
