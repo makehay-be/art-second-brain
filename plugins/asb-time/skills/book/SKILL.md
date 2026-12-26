@@ -7,7 +7,7 @@ argument-hint: "[what you did and when] [YYYY-MM-DD]"
 # Book time
 
 Vault root: `${CLAUDE_PROJECT_DIR}`.
-Paths: a tool that fills in the two variables below shows real folders. If they still read as `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` in braces, put the folder two levels above this skill's base directory for the first and the session folder for the second, here and in every file this skill reads.
+Paths: a tool that fills in the two variables below shows real folders. If they still read as `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` in braces, put the folder two levels above this skill's base directory for the first and, for the second, the folder the user has open (the current working directory of your shell, never a folder the assistant keeps for itself such as one under `~/.copilot`), here and in every file this skill reads.
 
 ## Stage 0
 
@@ -18,7 +18,7 @@ On exit 2, stop and show the message. Use the folder, field and value names from
 ## Step 1: collect
 
 1. **Day**: from the user's words, default today. Name the date when it is not today, and do not question a date in the future.
-2. **Meetings**, only with `modules.meetings` true: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/bookings.py meetings --date YYYY-MM-DD --vault ${CLAUDE_PROJECT_DIR}` lists the meetings in the daily note.
+2. **Meetings**, only with `modules.meetings` or `modules.connector-calendar` true: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/bookings.py meetings --date YYYY-MM-DD --vault ${CLAUDE_PROJECT_DIR}` lists the meetings in the daily note.
    - `booked` is not empty: done, do not propose it.
    - `maybe_booked` is not empty: offer to add the link to that booking, and propose no second one.
    - Neither: propose a booking for it. `ambiguous` true: the link would go to the first heading with that text, so ask to change one of them first.
@@ -42,7 +42,7 @@ One line per booking:
 - `item` only when the user named a work item.
 - With the ledger module, each new line ends with `[ledger:: NUMBER]`: the account of its project or area, or the one the user names. None known: leave it out and name `/asb-ledger:assign` in one line. Never pick one yourself. On a correction of an existing line, leave its account as it is unless the user asks. With `modules.ledger` false, never write it.
 - `about` only for a meeting or for a note the user named: one link. For a meeting use the `link` of the script as it is, `[about:: [[#10 30 Title|meeting]]]`.
-- A meeting: `start` from the script, its `title` as description. **`end` is empty: ask for the end or the duration.** The start of the next meeting may be an option, never an assumption. No `start`: ask for that too.
+- A meeting: `start` and `end` from the script, its `title` as description. A given `end` is used as it is, unless the user names another; the heading stays as it is. **`end` is empty: ask for the end or the duration.** The start of the next meeting may be an option, never an assumption. No `start`: ask for that too.
 - Keep the user's words, short. **Never guess** a time, a duration or a target; ask.
 - Names that occur twice: use the path, `[[folder/Name|Name]]`.
 
@@ -58,7 +58,7 @@ Repair what `unreadable`, `unknown_targets`, `broken_links` and `unknown_account
 
 ## Step 3: pause
 
-Show all lines, the day total, and overlaps. Name gaps in one line, as information. One question round: consent, plus the times or targets that are still open. The user may skip a meeting: leave it out and write the rest.
+Show all lines, the day total, and overlaps. Name gaps in one line, as information. One question round: consent, plus the times or targets that are still open. Ask for the consent in words, also when something else is open, and as a question of its own: a yes must mean one thing, so never join it to 'is there anything to add?' in one sentence. Show the lines and the day total even when only the target is missing, with `?` in its place. The user may skip a meeting: leave it out and write the rest.
 
 ## Step 4: write
 

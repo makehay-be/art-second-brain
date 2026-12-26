@@ -623,6 +623,16 @@ class TimeTests(unittest.TestCase):
         self.assertEqual(len(r["meetings_not_booked"]), 3)
         self.assertNotIn("meetings_not_booked", bk.report(self.vault, self.cfg, self.MONDAY, self.MONDAY + dt.timedelta(1)))
 
+    def test_calendar_headings_without_the_meetings_module(self):
+        self.meeting_day(on=False)
+        note = kc.find_config(self.vault)
+        raw = kc.extract_block(note.read_text(encoding="utf-8"))
+        kc.add_to_raw(raw, module="connector-calendar")
+        kc.write_raw(note, raw)
+        self.cfg = kc.load(self.vault)
+        self.assertEqual([m["end"] for m in self.meetings()], ["", "14:45", ""])
+        self.assertIn("meetings_not_booked", bk.report(self.vault, self.cfg, self.MONDAY, self.MONDAY))
+
     def test_broken_links(self):
         good = ("[[research]]", "[[PRJ-bus/research|r]]", "[[#Meetings]]", "[[Home#Where things go]]", "[[#Review^x]]")
         bad = ("[[nowhere]]", "[[#11 00 Other]]", "[[Home#Nothing]]", "[[x/research]]", "[[#^code]]")

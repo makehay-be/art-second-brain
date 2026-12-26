@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6 (2026-12-25)
+
+- In GitHub Copilot the skills now take the folder you opened as the vault, not the assistant's own session folder.
+- Shared code for reading bookings added; no change in behaviour.
+
 ## 0.1.5 (2026-12-25)
 
 - Works in GitHub Copilot: each skill says how to find its folders when the plugin variables are not filled in.

@@ -148,10 +148,10 @@ A sensible order: core and your role, then journal, then meetings or time, then 
 | When | Claude Code | GitHub Copilot | What happens |
 |---|---|---|---|
 | Morning | `/asb-journal:daily` | `/daily` | Opens today's note and shows what is overdue, due and waiting. |
-| Morning, with the calendar | `/asb-connector-calendar:day` | `/day` | Shows meetings and free slots, puts the meetings in the note after your yes. |
+| Morning, with the calendar | `/asb-connector-calendar:day` | `/day` | Shows meetings and free slots, puts the meetings with their times in the note after your yes. With time tracking, booked hours are not free. |
 | During the day | `/asb-journal:daily we decided to keep the old payment API until PI 2` | `/daily we decided to keep the old payment API until PI 2` | Adds the line with the right marker. |
 | After a meeting | `/asb-meetings:process` and your pasted notes | `/process` and your pasted notes | Proposes summary, decisions, actions and risks, and writes them after your yes. |
-| End of day | `/asb-time:book payment design from 9:30 to 12` | `/book payment design from 9:30 to 12` | Proposes booking lines and writes them after your yes. |
+| End of day | `/asb-time:book payment design from 9:30 to 12` | `/book payment design from 9:30 to 12` | Proposes booking lines and writes them after your yes. A meeting from the calendar already has its times. |
 | End of day | `/asb-time:show` | `/show` | Draws the day as a timeline in the note. |
 
 In the daily note, a marker shows what a line is. The default letters are:

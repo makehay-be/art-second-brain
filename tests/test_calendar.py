@@ -16,6 +16,7 @@ PLUGIN = PLUGINS / "asb-connector-calendar"
 sys.path.insert(0, str(PLUGIN / "scripts"))
 sys.path.insert(0, str(PLUGIN / "hooks"))
 import agenda as ag  # noqa: E402
+import journal as jn  # noqa: E402
 import guard_calendar as guard  # noqa: E402
 import write_log as wl  # noqa: E402
 
@@ -149,13 +150,14 @@ class DayTests(unittest.TestCase):
         self.assertNotIn("Doctor", out)
         self.assertEqual(json.loads(out)["events"][2]["title"], "(private)")
         r = self.cli("add", "--date", MONDAY, "--json", "events.json", "--only", "3")
-        self.assertEqual(json.loads(r.stdout)["added"], ["### 12:00 Doctor"])
+        self.assertEqual(json.loads(r.stdout)["added"], ["### 12:00-13:00 Doctor"])
 
     def test_add(self):
         r = self.cli("add", "--date", MONDAY, "--json", "events.json")
         self.assertEqual(r.returncode, 0, r.stderr)
         out = json.loads(r.stdout)
-        self.assertEqual(out["added"], ["### 10:00 Sync", "### 14:00 Review", "### 16:00 Reminder"])
+        self.assertEqual(out["added"],
+                         ["### 10:00-11:00 Sync", "### 14:00-15:00 Review", "### 16:00-16:30 Reminder"])
         self.assertEqual(out["left_out"], ["Fair", "(private)"])
         note = self.vault / out["note"]
         self.assertFalse(note.exists(), "a preview writes nothing")
@@ -163,10 +165,10 @@ class DayTests(unittest.TestCase):
         r = self.cli("add", "--date", MONDAY, "--json", "events.json", "--write")
         out = json.loads(r.stdout)
         self.assertEqual((out["added"], out["kept"]),
-                         (["### 10:00 Sync", "### 16:00 Reminder"], ["### 14:00 Review"]))
+                         (["### 10:00-11:00 Sync", "### 16:00-16:30 Reminder"], ["### 14:00-15:00 Review"]))
         text = note.read_text(encoding="utf-8")
-        self.assertIn("## Meetings\n\n### 10:00 Sync\n\n### 14:00 Review\n\nAttendees: Alex, Sam\n\n"
-                      "### 16:00 Reminder\n\n## Reflections", text)
+        self.assertIn("## Meetings\n\n### 10:00-11:00 Sync\n\n### 14:00-15:00 Review\n\nAttendees: Alex, Sam\n\n"
+                      "### 16:00-16:30 Reminder\n\n## Reflections", text)
         self.assertNotIn("Doctor", text)
         self.assertEqual(json.loads(self.cli("add", "--date", MONDAY, "--json", "events.json",
                                              "--write").stdout)["added"], [])
@@ -174,9 +176,33 @@ class DayTests(unittest.TestCase):
         self.assertEqual(self.cli("add", "--date", MONDAY, "--json", "events.json", "--only", "9").returncode, 2)
 
     def test_add_in_a_note_without_the_headings(self):
-        new, added, _ = ag.add_headings("# Day\n\ntext\n", [{"start": "10:00", "title": "A", "attendees": []}])
+        new, added, _ = ag.add_headings("# Day\n\ntext\n", [{"start": "10:00", "end": "10:00", "title": "A", "attendees": []}])
         self.assertEqual(new, "# Day\n\ntext\n\n## Meetings\n\n### 10:00 A\n")
         self.assertEqual(added, ["### 10:00 A"])
+
+    def test_a_heading_is_never_renamed(self):
+        for there in ("### 10:00 sync", "### 10:00-10:30 Sync", "### 10:00 \u2013 12:00 Sync"):
+            with self.subTest(there=there):
+                text = f"## Meetings\n\n{there}\n"
+                new, added, kept = ag.add_headings(text, [{"start": "10:00", "end": "11:00", "title": "Sync",
+                                                           "attendees": []}])
+                self.assertEqual((new, added, kept), (text, [], [there]))
+
+    def test_bookings_take_time_with_the_time_module(self):
+        note = self.vault / jn.new_note(self.vault, self.cfg, MONDAY, False)["path"]
+        note.write_text("## Time\n\n- 09:00-09:45 Mail [for:: [[Overhead]]]\n- 1h Reading [for:: [[Overhead]]]\n",
+                        encoding="utf-8")
+        free = lambda view: [(s["start"], s["end"]) for s in view["free"]]  # noqa: E731
+        view, _ = ag.day_view(self.vault, self.cfg, MONDAY, [], self.source)
+        self.assertEqual((free(view)[0], "booked" in view), (("09:00", "10:00"), False))
+        config = kc.find_config(self.vault)
+        raw = kc.extract_block(config.read_text(encoding="utf-8"))
+        kc.add_to_raw(raw, module="time")
+        kc.write_raw(config, raw)
+        view, _ = ag.day_view(self.vault, kc.load(self.vault), MONDAY, [], self.source)
+        self.assertEqual(free(view)[0], ("11:00", "12:00"))  # 09:45-10:00 is shorter than a slot
+        self.assertEqual(view["booked"], [{"start": "09:00", "end": "09:45", "text": "Mail"}])
+        self.assertIn("1 booking(s) without a start and end", view["problems"][-1])
 
     def test_files_and_journal_off(self):
         (self.vault / "00_Inbox" / "capture" / "work.ics").write_text(ics(), encoding="utf-8")

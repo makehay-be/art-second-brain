@@ -7,7 +7,7 @@ argument-hint: "[day, week or period] [export]"
 # Time report
 
 Vault root: `${CLAUDE_PROJECT_DIR}`.
-Paths: a tool that fills in the two variables below shows real folders. If they still read as `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` in braces, put the folder two levels above this skill's base directory for the first and the session folder for the second, here and in every file this skill reads.
+Paths: a tool that fills in the two variables below shows real folders. If they still read as `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` in braces, put the folder two levels above this skill's base directory for the first and, for the second, the folder the user has open (the current working directory of your shell, never a folder the assistant keeps for itself such as one under `~/.copilot`), here and in every file this skill reads.
 
 ## Stage 0
 
@@ -40,7 +40,7 @@ Use the numbers of the script; never add up yourself. Write minutes as hours and
 - **Week or period**: the total and the time worked, then one table with planned, actual and difference per line of `plan`, then `unplanned` and `not_worked` apart. A plan without shares: show only the actual time and mention `Time-plan` once.
 - **Problems**, only when there are any: lines that are not in the totals with their reason, overlaps (both lines are counted in full), unknown targets, links to a heading or note that does not exist (their time counts), gaps, and problems in the plan.
 - **Accounts** (the keys `accounts` and `no_account`, only with the ledger module): a second table with account and name, indented by `depth`, time, share of the time worked, and the guardrail (`min`–`max`) with `above` or `below` named. Then the time without an account, with `/asb-ledger:assign` as the fix. Name `unknown_accounts` with the problems. Without the keys, do not mention accounts.
-- **`meetings_not_booked`** (one day only, with the meetings module on): name them and suggest `/asb-time:book`. The key is absent or empty: do not mention meetings.
+- **`meetings_not_booked`** (one day only, with the meetings module or the calendar connector on): name them and suggest `/asb-time:book`. The key is absent or empty: do not mention meetings.
 - Give the facts. Do not judge how the user spends time unless they ask.
 
 ## Step 3: export, only on request

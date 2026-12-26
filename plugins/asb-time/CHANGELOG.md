@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 (2026-12-25)
+
+- In GitHub Copilot the skills now take the folder you opened as the vault, not the assistant's own session folder.
+- Meetings that the calendar connector put in the daily note are proposed for booking, also without the meetings module, with their start and end.
+
 ## 0.5.5 (2026-12-25)
 
 - Works in GitHub Copilot: each skill says how to find its folders when the plugin variables are not filled in.
