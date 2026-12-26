@@ -10,7 +10,7 @@ New to the suite? Follow the [how-to guide](docs/how-to.md), from installing to 
 
 The suite runs in **Claude Code** and in **GitHub Copilot**, from the same source. Pick yours. Always start with `asb-core`, then add your role and only the modules you want:
 
-`asb-core`, `asb-role-architect`, `asb-role-po`, `asb-journal`, `asb-meetings`, `asb-time` (needs `asb-journal`), `asb-pi-cadence`, `asb-ledger`, `asb-connector-calendar`, `asb-connector-confluence`, `asb-connector-ado`
+`asb-core`, `asb-role-architect`, `asb-role-po`, `asb-journal`, `asb-meetings`, `asb-time` (needs `asb-journal`), `asb-pi-cadence`, `asb-ledger`, `asb-connector-calendar`, `asb-connector-confluence`, `asb-connector-ado`, `asb-rhythm` (needs `asb-journal`)
 
 ### Claude Code
 
@@ -56,6 +56,8 @@ Then, in a chat of your assistant with your vault folder open:
 /asb-connector-ado:setup      # if your backlog lives in Azure DevOps
 ```
 
+`asb-rhythm` needs no setup: it follows the modules you switched on.
+
 Other commands: Claude Code takes the full name (`/asb-journal:daily`). In Copilot a skill with a unique name is just `/daily`; `setup` and `fetch` keep the plugin name.
 
 ### What was tried where
@@ -86,6 +88,7 @@ A guard makes the assistant ask before a connector writes. In Copilot's Autopilo
 | `asb-connector-calendar` | available | The meetings of a day from an `.ics` file or a calendar connector into the daily note, free slots, and focus blocks after consent. Skills: `setup`, `day`, `focus`. |
 | `asb-connector-confluence` | available | A Confluence page as input for a note: pasted, exported, or read through your own connector. Publishes a note as a page after your yes, updates only pages it published, and can put the previous text back. Not yet tried against the real service. Skills: `setup`, `fetch`, `publish`. |
 | `asb-connector-ado` | available | Backlog items, iterations and capacity from Azure DevOps: pasted, exported as CSV, or read through your own connector. Creates a work item or adds a comment after your yes, and a guard makes the assistant ask before any write tool of the server (in Copilot's Autopilot it refuses). Not yet tried against the real service. Skills: `setup`, `fetch`, `post`. |
+| `asb-rhythm` | available | A day and week rhythm that runs the skills of the modules you switched on in a fixed order. Skills: `day-start`, `day-close`, `week-start`, `week-close`. |
 | `server` | planned | See [docs/modules.md](docs/modules.md). |
 
 With both roles, a **Shared** area appears for work that serves both, and for the tension between them.
@@ -94,11 +97,11 @@ With both roles, a **Shared** area appears for work that serves both, and for th
 
 ### Modules
 
-Every module depends on `asb-core` and nothing else, except `asb-time`, which also needs `asb-journal`. The minimal vault is `asb-core` alone: no journal, no ledger, no time tracking, no connector, no server.
+Every module depends on `asb-core` and nothing else, except `asb-time` and `asb-rhythm`, which also need `asb-journal`. The minimal vault is `asb-core` alone: no journal, no ledger, no time tracking, no connector, no server.
 
 <!-- archimate-kit: module-graph -->
 ![ART second brain: module graph](docs/img/module-graph.svg)
-<!-- layout: 1302x765 · 3/12 straight lines · 0 crossings · 0 lines through boxes · 0 overlapping box pairs · 0 route overrides · nesting: 12 standard, 0 tolerated, 0 deviation, 0 open -->
+<!-- layout: 1195x841 · 4/14 straight lines · 0 crossings · 0 lines through boxes · 0 overlapping box pairs · 0 route overrides · nesting: 13 standard, 0 tolerated, 0 deviation, 0 open -->
 
 > Notation: ArchiMate 3.2. Icon legend: [ArchiMate 3.2 Reference Cards (The Open Group, free PDF)](https://www.opengroup.org/sites/default/files/docs/downloads/n221p.pdf). Green = off-the-shelf software; blue = what this repository builds.
 <!-- /archimate-kit: module-graph -->
@@ -132,15 +135,20 @@ Every integration climbs the same ladder. A skill reads the configured level and
 
 *The two ArchiMate views are generated with the [archimate-kit](https://github.com/makehay-be/archimate-kit) plugin from `docs/img/*.json` (command in each spec's `_provenance` key, house rules in `.archimate-kit/house-rules.md`); the other two by `scripts/diagrams.py`. Never edit an SVG by hand.*
 
-## Ambition: a day and week rhythm (planned)
+## A day and week rhythm
 
-The modules are building blocks, and the how-to shows [in which order to use them by hand](docs/how-to.md#5-a-day-a-week-a-program-increment). The aim is an optional rhythm that runs that order for you: day start, day close, week start and week close, next to the PI and iteration cadence that SAFe already gives.
+The modules are building blocks, and `asb-rhythm` is an optional order to use them in, next to the PI and iteration cadence that SAFe already gives.
+
+| Skill | Steps, each only when its module is on |
+|---|---|
+| `day-start` | Daily note and due actions, meetings and free slots, a focus block, place in the PI |
+| `day-close` | Meetings not yet processed, book the time, sweep today's markers |
+| `week-start` | Last week's focus points, what is due, place in the PI, planned time. Reads only |
+| `week-close` | Sweep, weekly note, planned versus actual, picture of the week |
 
 - A step appears only when its module is on. With the journal alone, a day start is short.
-- A step can be skipped, and writes the same way its module does today.
-- It works when you run it by hand. The planned `server` module could later prepare it at set hours.
-
-None of this is available yet.
+- A step can be skipped, and writes the same way its module does on its own.
+- It runs when you ask for it. The planned `server` module could later prepare it at set hours.
 
 ## Requirements
 

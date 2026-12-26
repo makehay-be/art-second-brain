@@ -33,7 +33,7 @@
       "name": "asb-journal",
       "source": "./plugins/asb-journal",
       "description": "Daily and weekly notes, seven markers for actions, decisions, risks and more, and open-point codes that move into project notes. Skills: setup, daily, weekly, sweep.",
-      "version": "0.1.15",
+      "version": "0.1.16",
       "category": "productivity",
       "tags": ["obsidian", "safe", "journal", "daily-notes"]
     },
@@ -92,6 +92,14 @@
       "version": "0.1.2",
       "category": "productivity",
       "tags": ["obsidian", "safe", "azure-devops", "backlog"]
+    },
+    {
+      "name": "asb-rhythm",
+      "source": "./plugins/asb-rhythm",
+      "description": "An optional day and week rhythm over the modules that are on: day start, day close, week start and week close, each running the existing skills in a fixed order. Skills: day-start, day-close, week-start, week-close.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "tags": ["obsidian", "safe", "routine", "review"]
     }
   ]
 }

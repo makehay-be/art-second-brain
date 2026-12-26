@@ -1,6 +1,6 @@
 # Planned modules
 
-`journal`, `meetings`, `time`, `pi-cadence`, `ledger`, `connector-calendar`, `connector-confluence` and `connector-ado` are available as `asb-journal`, `asb-meetings`, `asb-time`, `asb-pi-cadence`, `asb-ledger`, `asb-connector-calendar`, `asb-connector-confluence` and `asb-connector-ado`. None of the modules below exists yet as a plugin. They are listed in the order they are expected to arrive. Each one is optional, and the minimal vault never needs any of them.
+`journal`, `meetings`, `time`, `pi-cadence`, `ledger`, `connector-calendar`, `connector-confluence`, `connector-ado` and `rhythm` are available as `asb-journal`, `asb-meetings`, `asb-time`, `asb-pi-cadence`, `asb-ledger`, `asb-connector-calendar`, `asb-connector-confluence`, `asb-connector-ado` and `asb-rhythm`. None of the modules below exists yet as a plugin. They are listed in the order they are expected to arrive. Each one is optional, and the minimal vault never needs any of them.
 
 | Module | Depends on | What it adds | Levels |
 |---|---|---|---|

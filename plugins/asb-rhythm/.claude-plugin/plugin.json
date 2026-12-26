@@ -1,0 +1,21 @@
+{
+  "name": "asb-rhythm",
+  "displayName": "ART second brain: rhythm",
+  "version": "0.1.0",
+  "description": "An optional day and week rhythm over the modules that are on: day start, day close, week start and week close, each running the existing skills in a fixed order. Skills: day-start, day-close, week-start, week-close.",
+  "author": {
+    "name": "Make Hay"
+  },
+  "repository": "https://github.com/makehay-be/art-second-brain",
+  "license": "GPL-3.0-or-later",
+  "keywords": [
+    "obsidian",
+    "safe",
+    "routine",
+    "review"
+  ],
+  "dependencies": [
+    "asb-core",
+    "asb-journal"
+  ]
+}

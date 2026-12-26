@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.16 (2026-12-25)
+
+- The phrase 'start my day' belongs to the day start of `asb-rhythm`.
+
 ## 0.1.15 (2026-12-25)
 
 - In GitHub Copilot the skills now take the folder you opened as the vault, not the assistant's own session folder.

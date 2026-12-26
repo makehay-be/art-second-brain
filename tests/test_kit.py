@@ -1048,6 +1048,16 @@ class RepoTests(unittest.TestCase):
                 self.assertEqual(manifest["name"], entry["name"])
                 self.assertEqual(manifest["version"], entry["version"])
 
+class RhythmTests(unittest.TestCase):
+    """The rhythm only names the skills of others, so the names have to be right."""
+
+    def test_every_named_skill_exists_and_needs_its_module(self):
+        for skill in sorted((PLUGINS / "asb-rhythm").glob("skills/*/SKILL.md")):
+            for plugin, name in re.findall(r"`(asb-[a-z-]+):([a-z-]+)`", skill.read_text(encoding="utf-8")):
+                with self.subTest(skill=skill.parent.name, runs=f"{plugin}:{name}"):
+                    self.assertTrue((PLUGINS / plugin / "skills" / name / "SKILL.md").is_file())
+
+
 class SkillPathTests(unittest.TestCase):
     """A tool that does not fill in the plugin variables must still find the scripts."""
 
