@@ -7,7 +7,7 @@ argument-hint: "[note] | revert [note]"
 # Publish a note
 
 Vault root: `${CLAUDE_PROJECT_DIR}`. Below, `publish.py` is `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/publish.py … --vault ${CLAUDE_PROJECT_DIR}`.
-Paths: a tool that fills in the two variables below shows real folders. If they still read as `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` in braces, put the folder two levels above this skill's base directory for the first and the session folder for the second, here and in every file this skill reads.
+Paths: a tool that fills in the two variables below shows real folders. If they still read as `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` in braces, put the folder two levels above this skill's base directory for the first and, for the second, the folder the user has open (the current working directory of your shell, never a folder the assistant keeps for itself such as one under `~/.copilot`), here and in every file this skill reads.
 
 ## Stage 0
 

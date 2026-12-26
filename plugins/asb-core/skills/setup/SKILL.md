@@ -7,7 +7,7 @@ argument-hint: "[empty folder or existing vault, default: the session folder]"
 # Setup: the minimal vault
 
 Vault root: `${CLAUDE_PROJECT_DIR}` unless the user names another folder.
-Paths: a tool that fills in the two variables below shows real folders. If they still read as `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` in braces, put the folder two levels above this skill's base directory for the first and the session folder for the second, here and in every file this skill reads.
+Paths: a tool that fills in the two variables below shows real folders. If they still read as `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` in braces, put the folder two levels above this skill's base directory for the first and, for the second, the folder the user has open (the current working directory of your shell, never a folder the assistant keeps for itself such as one under `~/.copilot`), here and in every file this skill reads.
 Scripts: `${CLAUDE_PLUGIN_ROOT}/scripts/`. Assets: `${CLAUDE_PLUGIN_ROOT}/assets/vault/`.
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/workflow.md` first. This skill is the one exception to its Stage 0: the configuration may not exist yet, because this skill creates it.

@@ -2,6 +2,7 @@
 
 ## 0.2.0 (2026-12-25)
 
+- In GitHub Copilot the skills now take the folder you opened as the vault, not the assistant's own session folder.
 - Meeting headings hold start and end. A heading that is already there is never renamed.
 - With the time module, a booked hour is no longer shown as free.
 - `day` always writes the events it just read to the file it computes from, never an earlier one.
