@@ -58,7 +58,7 @@ Repair what `unreadable`, `unknown_targets`, `broken_links` and `unknown_account
 
 ## Step 3: pause
 
-Show all lines, the day total, and overlaps. Name gaps in one line, as information. One question round: consent, plus the times or targets that are still open. Ask for the consent in words, also when something else is open. Show the lines and the day total even when only the target is missing, with `?` in its place. The user may skip a meeting: leave it out and write the rest.
+Show all lines, the day total, and overlaps. Name gaps in one line, as information. One question round: consent, plus the times or targets that are still open. Ask for the consent in words, also when something else is open, and as a question of its own: a yes must mean one thing, so never join it to 'is there anything to add?' in one sentence. Show the lines and the day total even when only the target is missing, with `?` in its place. The user may skip a meeting: leave it out and write the rest.
 
 ## Step 4: write
 
