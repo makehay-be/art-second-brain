@@ -2,6 +2,7 @@
 
 ## 0.2.2 (2026-12-25)
 
+- In GitHub Copilot the skills now take the folder you opened as the vault, not the assistant's own session folder.
 - A heading that only holds attendees or the link to a booking still counts as not processed.
 
 ## 0.2.1 (2026-12-25)
